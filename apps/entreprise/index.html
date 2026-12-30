@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compta à deux</title>
+<meta name="claude:search" content="Appli de gestion d'entreprise partagée entre deux associés, pour téléphone. On note chaque rentrée et sortie d'argent, l'appli calcule combien mettre de côté pour la TVA, les cotisations Urssaf et les impôts. Elle gère les factures et leur PDF, l'échéancier des déclarations (CFE, ACRE, Urssaf, impôts) et les formulaires préremplis. Micro-entreprise ou société.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111110,#f4f4f1);--mut:light-dark(#5c5c57,#b3b3ac);--beton:light-dark(#ebebe8,#2a2a28);--ligne:light-dark(#d2d2cd,#41413d);--jaune:#ffe600;--jink:#111110;--rouge:light-dark(#b8230a,#ff8d73);--fort:light-dark(#111110,#f4f4f1);--fink:light-dark(#fff,#111110);--g1:light-dark(#2f6fdb,#5b93f0);--g2:light-dark(#d9480f,#e8693a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;padding-bottom:100px;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--mut);border-radius:3px;background:var(--bg);padding:8px 11px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--fort);flex:none}
+.in{max-width:1120px;margin:0 auto;padding:0 18px}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+header h1{font-size:17px;margin:0;font-weight:700;overflow-wrap:anywhere}
+header .d{display:flex;gap:6px;align-items:center;flex:none}
+.pt{padding:0 12px;border-radius:3px;background:var(--beton);font-weight:600;font-size:15px}
+h2{font-size:25px;line-height:1.15;font-weight:800;letter-spacing:-.015em;margin:36px 0 12px}h3{font-size:17px;margin:22px 0 6px}
+.gros{font-size:clamp(50px,16vw,104px);font-weight:800;line-height:.98;letter-spacing:-.045em;margin:0}
+.tete{display:grid;gap:22px;padding-top:12px}.tete p{margin:8px 0 0;max-width:46ch}
+.cote{background:var(--jaune);color:var(--jink);padding:18px}.cote b.n{display:block;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em;margin:2px 0 14px}
+.cote dl,.dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:5px 14px}.cote dt,.cote dd,.dl dt,.dl dd{margin:0}.cote dd,.dl dd{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+@media(min-width:780px){.tete{grid-template-columns:1.25fr 1fr;align-items:end;padding-top:26px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}}
+.dl>b{text-align:right;font-variant-numeric:tabular-nums}.liste{list-style:none;margin:0;padding:0}.liste>li{border-top:1px solid var(--ligne)}.liste>li:last-child{border-bottom:1px solid var(--ligne)}
+.mvt{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;padding:11px 0}.mvt b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.s{font-size:14px;color:var(--mut)}.al{color:var(--rouge);font-weight:700}
+.btn{background:var(--fort);color:var(--fink);border-radius:3px;padding:9px 18px;font-weight:700}.btn.g{background:var(--beton);color:var(--ink)}
+.rang{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.lien{font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0;color:inherit}
+a{color:inherit;font-weight:700;text-underline-offset:3px}
+.note{background:var(--beton);padding:13px 15px;margin:14px 0}.note p{margin:0 0 8px}.note p:last-child{margin:0}
+.err{background:var(--rouge);color:light-dark(#fff,#2a0b04);padding:10px 0;font-weight:600}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--ligne);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{display:grid;grid-template-columns:1fr 1fr 62px 1fr 1fr;align-items:center;max-width:640px;padding:6px 8px}
+nav button{font-size:14px;color:var(--mut);padding:0}nav [aria-current=page]{color:var(--ink);font-weight:800;box-shadow:inset 0 -3px var(--fort)}
+nav .plus{background:var(--fort);color:var(--fink);width:54px;height:54px;border-radius:3px;font-size:32px;line-height:1;margin:auto}
+dialog{border:0;background:var(--bg);color:var(--ink);width:min(600px,calc(100vw - 16px));max-height:90vh;overflow:auto;padding:20px;border-radius:4px}dialog::backdrop{background:#000a}dialog h2{margin:0 0 10px}
+.ch{display:grid;gap:4px;margin:12px 0;font-weight:600;font-size:15px}.ch input,.ch select,.ch textarea{font-weight:400;font-size:16px}.ch small{font-weight:400;color:var(--mut)}
+.co{display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:600;min-height:44px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.montant{font-size:40px;font-weight:800;text-align:center;min-height:74px;letter-spacing:-.02em}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:var(--beton);padding:3px;margin:10px 0}.seg label{position:relative}.seg input{position:absolute;inset:0;opacity:0;min-height:0;height:100%}.seg span{display:grid;place-items:center;min-height:44px;font-weight:700;text-align:center;font-size:15px}.seg input:checked+span{background:var(--fort);color:var(--fink)}.seg input:focus-visible+span{outline:3px solid var(--g1)}
+.calc{background:var(--jaune);color:var(--jink);padding:12px 14px;margin:12px 0}
+.jauge{height:10px;background:var(--beton);margin:6px 0}.jauge i{display:block;height:100%;background:var(--fort)}
+.tache{display:grid;grid-template-columns:26px 1fr;gap:4px 12px;padding:15px 0}.tache .t{font-weight:700;font-size:17px;line-height:1.3}.tache.ok .t{text-decoration:line-through;color:var(--mut);font-weight:500}
+.tache p{margin:4px 0}.tache>input{margin-top:2px}
+.case{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;align-items:center}.case b{overflow-wrap:anywhere}.case .vide{color:var(--rouge);font-weight:700}
+.lg-l{display:grid;grid-template-columns:1fr 62px 92px 34px;gap:6px;margin:6px 0}.lg-l input{padding:8px}@media(max-width:560px){.lg-l{grid-template-columns:70px 1fr 44px;padding-bottom:10px;border-bottom:1px solid var(--ligne)}.lg-l>:first-child{grid-column:1/-1}}
+details.f{border-top:1px solid var(--ligne)}details.f:last-of-type{border-bottom:1px solid var(--ligne)}details.f>summary{cursor:pointer;font-weight:700;font-size:18px;padding:14px 0;min-height:44px}
+.scroll{overflow-x:auto}
+[data-g]{position:relative;margin:6px 0 10px}[data-g] svg{display:block;max-width:100%;touch-action:pan-y;outline-offset:4px}
+.gr{stroke:var(--ligne);stroke-width:1}.ax{fill:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}.et{fill:var(--ink);font-size:13px;font-weight:600}
+.rep-l{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 4}.cur{stroke:var(--mut);stroke-width:1}
+.lg{display:flex;gap:18px;font-size:14px;margin-bottom:4px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bulle{position:absolute;top:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.45;pointer-events:none;white-space:nowrap;z-index:2}.bulle i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
+[data-g] summary{cursor:pointer;font-size:14px;color:var(--mut);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;width:max-content}
+.tg{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}.tg td,.tg th{padding:7px 6px;border-bottom:1px solid var(--ligne);text-align:right}.tg td:first-child{text-align:left}
+
+</style></head><body>
+<div id="err" role="alert"></div>
+<header><div class="in"><h1 id="nom">Compta à deux</h1><div class="d"><button class="pt" id="ouvreReg">Réglages</button><claude-share></claude-share></div></div></header>
+<main id="app"></main>
+<nav aria-label="Navigation"><div class="in"><button data-tab="accueil">Accueil</button><button data-tab="argent">Argent</button><button class="plus" id="plus" aria-label="Ajouter une rentrée ou une sortie">+</button><button data-tab="factures">Factures</button><button data-tab="demarches">Démarches</button></div></nav>
+<dialog id="dlg"></dialog>
+<script>{
+// ── Sauvegarde ─────────────────────────────────────────────
+// Dans Claude : base de données de la page (synchronisée entre appareils).
+// Hors de Claude (fichier ouvert seul) : mémoire de ce navigateur uniquement.
+function ouvrirStore(cle, cols, peindre){
+  const D={},attente={},enCours={},recu=new Set();cols.forEach(c=>D[c]={});
+  const S={D,pret:false,mode:'attente',msg:'Chargement de tes données…',erreur:''};
+  const change=()=>peindre();
+  const horsClaude=!(window.claude&&window.claude.use);
+  if(horsClaude){
+    S.mode='local';S.pret=true;S.msg='';
+    try{const s=JSON.parse(localStorage.getItem(cle)||'{}');cols.forEach(c=>Object.assign(D[c],s[c]||{}))}catch{}
+    const garder=()=>{try{localStorage.setItem(cle,JSON.stringify(D))}catch{S.erreur='Ce navigateur refuse d’enregistrer.'}};
+    S.put=(c,id,o)=>{D[c][id]=structuredClone(o);garder();change()};
+    S.del=(c,id)=>{delete D[c][id];garder();change()};
+    queueMicrotask(change);return S;
+  }
+  let db=null;
+  const pousser=async p=>{
+    if(enCours[p])return;enCours[p]=true;
+    while(p in attente){
+      const v=attente[p];
+      try{v===null?await db.doc(p).delete():await db.doc(p).set(v);S.erreur='';}
+      catch(e){
+        if(e&&e.code==='unavailable'&&!(enCours[p]==='bis')){enCours[p]='bis';await new Promise(r=>setTimeout(r,900+Math.random()*900));continue}
+        S.erreur=e&&e.code==='invalid_argument'?'Tu n’as pas le droit de modifier ici. Demande un accès Éditeur.':'Pas enregistré : vérifie ta connexion, puis réessaie.';
+        if(attente[p]===v)delete attente[p];change();break}
+      if(attente[p]===v)delete attente[p];
+    }
+    delete enCours[p];
+  };
+  S.put=(c,id,o)=>{if(!S.pret)return;const v=JSON.parse(JSON.stringify(o));D[c][id]=v;attente[c+'/'+id]=v;pousser(c+'/'+id);change()};
+  S.del=(c,id)=>{if(!S.pret)return;delete D[c][id];attente[c+'/'+id]=null;pousser(c+'/'+id);change()};
+  const minuteur=setTimeout(()=>{if(!S.pret){S.msg='Tes données mettent du temps à arriver. Vérifie ta connexion.';change()}},10000);
+  window.claude.use('db').then(d=>{
+    if(!d){clearTimeout(minuteur);S.mode='absent';S.msg='Tes données ne sont pas accessibles ici. Ouvre la page en étant connecté à ton compte Claude.';change();return}
+    db=d;S.mode='claude';
+    cols.forEach(c=>db.collection(c).limit(1000).onSnapshot(s=>{
+      const n={};s.docs.forEach(x=>{n[x.id]=JSON.parse(JSON.stringify(x.data()))});
+      for(const p in attente){const[a,b]=p.split('/');if(a===c){if(attente[p]===null)delete n[b];else n[b]=attente[p]}}
+      D[c]=n;if(!s.metadata.fromCache)recu.add(c);
+      if(!S.pret&&recu.size===cols.length){S.pret=true;S.msg='';clearTimeout(minuteur)}
+      change();
+    },e=>{clearTimeout(minuteur);S.erreur='La connexion aux données est coupée. Recharge la page.';if(!S.pret)S.msg=S.erreur;change()}));
+  }).catch(()=>{S.mode='absent';S.msg='Tes données ne sont pas accessibles pour le moment.';change()});
+  return S;
+}
+// ── Outils ────────────────────────────────────────────────
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nb=v=>{const n=parseFloat(String(v??'').replace(/[\s\u202f\u00a0€]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const eur=n=>{n=r2(n||0);if(Object.is(n,-0))n=0;return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:Number.isInteger(n)?0:2}).format(n)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const jour=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j||1)};
+const auj=()=>iso(new Date());
+// ── Graphiques ────────────────────────────────────────────
+// Une page déclare <div data-g="id"></div> et range la config dans G[id] ; dessiner() trace tout.
+// type 'colonnes' : series [{nom,coul,v[]}] ; type 'courbe' : une série cumulée + ligne repère {nom,val}.
+const G={};const gF=(g,v)=>g.f?g.f(v):eur(v);
+const joli=m=>{if(m<=0)return 100;const p=10**Math.floor(Math.log10(m));return [1,1.5,2,3,4,5,6,8,10].map(k=>k*p).find(k=>k>=m)};
+function dessiner(){
+  $$('[data-g]').forEach(el=>{
+    const g=G[el.dataset.g];if(!g)return;const W=Math.max(260,el.clientWidth),H=g.h||190,gx=8,gd=8,ht=22,bas=24,n=g.labels.length;
+    const max=joli(Math.max(...g.series.flatMap(s=>s.v.map(v=>v??0)),g.repere?g.repere.val:0)),y=v=>ht+(H-ht-bas)*(1-Math.max(0,v)/max),pas=(W-gx-gd)/n,cx=i=>gx+pas*(i+.5);
+    let s=[0,.5,1].map(f=>`<line x1="${gx}" x2="${W-gd}" y1="${y(max*f)}" y2="${y(max*f)}" class="gr"/><text x="${gx}" y="${y(max*f)-4}" class="ax">${f?esc(gF(g,max*f)):''}</text>`).join('');
+    if(g.type==='colonnes'){
+      const k=g.series.length,l=Math.min(24,(pas*.62-2*(k-1))/k),tot=l*k+2*(k-1);
+      g.series.forEach((se,j)=>se.v.forEach((v,i)=>{if(!v||v<0)return;const x=cx(i)-tot/2+j*(l+2),t=y(v),b=y(0),r=Math.min(4,l/2,b-t);s+=`<path d="M${x},${b}V${t+r}Q${x},${t} ${x+r},${t}H${x+l-r}Q${x+l},${t} ${x+l},${t+r}V${b}Z" style="fill:var(${se.coul})" data-i="${i}"/>`}));
+      if(k===1){const i=g.series[0].v.length-1,v=g.series[0].v[i];if(v>0)s+=`<text x="${cx(i)}" y="${y(v)-6}" text-anchor="middle" class="et">${esc(gF(g,Math.round(v)))}</text>`}
+    }else{
+      const se=g.series[0],P=se.v.map((v,i)=>v==null?null:[cx(i),y(v)]).filter(Boolean);
+      if(P.length){const d=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');s+=`<path d="${d}L${P.at(-1)[0]},${y(0)}L${P[0][0]},${y(0)}Z" style="fill:var(${se.coul});opacity:.1"/>`;
+      if(g.repere)s+=`<line x1="${gx}" x2="${W-gd}" y1="${y(g.repere.val)}" y2="${y(g.repere.val)}" class="rep-l"/><text x="${W-gd}" y="${y(g.repere.val)-5}" text-anchor="end" class="et">${esc(g.repere.nom)} ${esc(gF(g,g.repere.val))}</text>`;
+      s+=`<path d="${d}" style="fill:none;stroke:var(${se.coul});stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><circle cx="${P.at(-1)[0]}" cy="${P.at(-1)[1]}" r="5" style="fill:var(${se.coul});stroke:var(--bg);stroke-width:2"/>`}
+    }
+    const saut=Math.ceil(n/Math.floor(W/(g.type==='courbe'?34:44)));
+    g.labels.forEach((t,i)=>{if((g.type==='courbe'?i%saut===0:(n-1-i)%saut===0))s+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle" class="ax">${esc(t)}</text>`});
+    s+=`<line class="cur" x1="0" x2="0" y1="${ht}" y2="${H-bas}" visibility="hidden"/>`;
+    el.innerHTML=(g.series.length>1?`<div class="lg">${g.series.map(se=>`<span><i style="background:var(${se.coul})"></i>${esc(se.nom)}</span>`).join('')}</div>`:'')+
+      `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${esc(g.titre)}. Les chiffres sont dans le tableau juste dessous.">${s}</svg><div class="bulle" hidden></div>`+
+      `<details><summary>Voir les chiffres</summary><div class="scroll"><table class="tg"><tr><th></th>${g.series.map(se=>`<th>${esc(se.nom)}</th>`).join('')}</tr>${g.longs.map((t,i)=>g.series.some(se=>se.v[i]!=null)?`<tr><td>${esc(t)}</td>${g.series.map(se=>`<td>${se.v[i]==null?'':esc(gF(g,se.v[i]))}</td>`).join('')}</tr>`:'').join('')}${g.repere?`<tr><td>${esc(g.repere.nom)}</td><td>${esc(gF(g,g.repere.val))}</td></tr>`:''}</table></div></details>`;
+    const svg=el.querySelector('svg'),bu=el.querySelector('.bulle'),cur=el.querySelector('.cur');let k=-1;
+    const montre=i=>{i=Math.max(0,Math.min(n-1,i));while(i>0&&g.series.every(se=>se.v[i]==null))i--;k=i;bu.hidden=false;bu.textContent='';const t=document.createElement('div');t.textContent=g.longs[i];bu.append(t);
+      g.series.forEach(se=>{const l=document.createElement('div'),c=document.createElement('i'),b=document.createElement('b');c.style.background=`var(${se.coul})`;b.textContent=gF(g,se.v[i]||0);l.append(c,b,' '+se.nom.toLowerCase());bu.append(l)});
+      if(g.repere){const l=document.createElement('div');l.textContent=`${g.repere.nom} ${gF(g,g.repere.val)}`;bu.append(l)}
+      const w=bu.offsetWidth;bu.style.left=Math.max(0,Math.min(W-w,cx(i)-w/2))+'px';
+      if(g.type==='courbe'){cur.setAttribute('x1',cx(i));cur.setAttribute('x2',cx(i));cur.setAttribute('visibility','visible')}
+      svg.querySelectorAll('[data-i]').forEach(p=>p.style.opacity=+p.dataset.i===i?1:.45)};
+    const cache=()=>{bu.hidden=true;k=-1;cur.setAttribute('visibility','hidden');svg.querySelectorAll('[data-i]').forEach(p=>p.style.opacity=1)};
+    svg.onpointermove=svg.onpointerdown=e=>montre(Math.floor((e.clientX-svg.getBoundingClientRect().left-gx)/pas));
+    svg.onpointerleave=cache;svg.onblur=cache;svg.onfocus=()=>{if(svg.matches(':focus-visible'))montre(n-1)};
+    svg.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();montre((k<0?n:k)+(e.key==='ArrowLeft'?-1:1))}};
+  });
+}
+let largeurG=innerWidth;addEventListener('resize',()=>{if(innerWidth!==largeurG){largeurG=innerWidth;dessiner()}});
+
+// ── Barème 2026 (sources : Urssaf, impots.gouv.fr, entreprendre.service-public.gouv.fr). Modifiable dans Réglages. ──
+const BAR={vente:{nom:'Vente de marchandises',cot:12.3,cfp:.1,vl:1,abat:71,tva:85000,plafond:203100},bic:{nom:'Services commerciaux ou artisanaux',cot:21.2,cfp:.3,vl:1.7,abat:50,tva:37500,plafond:83600},bnc:{nom:'Conseil, création, profession libérale',cot:25.6,cfp:.2,vl:2.2,abat:34,tva:37500,plafond:83600}};
+const CIN=[['vente','Vente ou prestation'],['subvention','Subvention, sponsor'],['apport','Apport d’un associé'],['remb','Remboursement reçu'],['emprunt','Prêt reçu']];
+const COUT=[['achat','Achats et matières'],['sstraitance','Sous-traitance'],['materiel','Matériel'],['logiciel','Logiciels et abonnements'],['com','Communication'],['deplacement','Déplacements'],['repas','Repas professionnels'],['honoraires','Comptable, juridique'],['assurance','Assurance'],['banque','Banque'],['local','Local, domiciliation'],['remuneration','Rémunération'],['autre','Autre dépense'],['tva','TVA payée à l’État'],['urssaf','Cotisations Urssaf'],['impot','Impôt payé (IS ou IR)'],['cfe','CFE'],['rembasso','Remboursement à un associé']];
+const NOMC=Object.fromEntries([...CIN,...COUT]);
+let tab='accueil',an=+auj().slice(0,4),fFac='emise',dlg=null,differe=false;
+const S=ouvrirStore('compta-a-deux',['reglages','mouvements','factures','taches'],()=>peindre());
+const DEF={nom:'',forme:'',activite:'bnc',tva:'franchise',tvaPeriode:'trimestre',periode:'trimestre',acre:false,vl:false,ir:0,solde:0,a1:'',a2:'',cloture:'',clotureMois:12,mentionTva:'TVA non applicable, article L. 223-3 du code des impositions sur les biens et services (CIBS)'};
+const R=()=>({...DEF,...(S.D.reglages.main||{})});
+const toi=()=>{try{return localStorage.getItem('cad-moi')||''}catch{return''}};
+const som=(a,f)=>r2(a.reduce((t,x)=>t+(f(x)||0),0));
+const mv=()=>Object.entries(S.D.mouvements).map(([id,m])=>({id,...m})).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+const fac=()=>Object.entries(S.D.factures).map(([id,f])=>({id,...f})).sort((a,b)=>b.date.localeCompare(a.date)||String(b.numero||'~').localeCompare(String(a.numero||'~')));
+const dF=(s,o={day:'numeric',month:'long',year:'numeric'})=>s?jour(s).toLocaleDateString('fr-FR',o).replace(/^1 /,'1er '):'';
+const finMois=(a,m)=>iso(new Date(a,m,0)); // m : 1 à 12, déborde sur l’année suivante si besoin
+// ── Calcul de ce qu’il faut mettre de côté ──
+function finAcre(r){if(!r.debut)return'';const[a,m]=r.debut.split('-').map(Number);const q=Math.floor((m-1)/3);return finMois(a,(q+4)*3)} // fin du 3e trimestre civil suivant celui du début
+function tauxCot(r,date){const b=BAR[r.activite],t=r.tauxCot>0?r.tauxCot:b.cot;let k=1;if(r.acre&&r.debut&&date<=finAcre(r))k=r.debut>='2026-07-01'?.75:.5;return t*k+b.cfp}
+const imposable=(r,m)=>m.sens==='in'&&(m.cat==='vente'||(m.cat==='subvention'&&r.forme==='societe'));
+const deduct=m=>m.sens==='out'&&!['tva','impot','rembasso'].includes(m.cat);
+const isBar=b=>b<=0?0:r2(Math.min(b,42500)*.15+Math.max(0,b-42500)*.25);
+const exo=(r,d)=>{const a=+d.slice(0,4),m=+d.slice(5,7),c=r.clotureMois||12;let e=m<=c?a:a+1;const p=r.cloture?+r.cloture.slice(0,4):0;return Math.max(e,p)}; // année de clôture de l’exercice
+function provision(liste=mv()){
+  const r=R(),out={tva:0,cot:0,imp:0};
+  if(r.tva==='reel')out.tva=r2(som(liste.filter(m=>m.sens==='in'),m=>m.tva)-som(liste.filter(m=>m.sens==='out'&&m.cat!=='tva'),m=>m.tva)-som(liste.filter(m=>m.cat==='tva'),m=>m.ttc));
+  if(r.forme==='micro'){const v=liste.filter(m=>imposable(r,m));out.cot=r2(som(v,m=>m.ht*tauxCot(r,m.date)/100)-som(liste.filter(m=>m.cat==='urssaf'),m=>m.ttc));out.imp=r2(som(v,m=>m.ht*(r.vl?BAR[r.activite].vl:(r.ir||0)*(100-BAR[r.activite].abat)/100)/100)-som(liste.filter(m=>m.cat==='impot'),m=>m.ttc))}
+  if(r.forme==='societe'){const ex={};liste.forEach(m=>{const e=exo(r,m.date);ex[e]??=0;if(imposable(r,m))ex[e]+=m.ht;else if(deduct(m))ex[e]-=m.ht});let rep=0,t=0;Object.keys(ex).sort().forEach(e=>{const b=ex[e]+rep;if(b<0)rep=b;else{rep=0;t+=isBar(b)}});out.imp=r2(t-som(liste.filter(m=>m.cat==='impot'),m=>m.ttc))}
+  out.credit=out.tva<0?-out.tva:0;for(const k of['tva','cot','imp'])out[k]=Math.max(0,out[k]);out.total=r2(out.tva+out.cot+out.imp);return out;
+}
+const solde=()=>r2((R().solde||0)+som(mv(),m=>m.sens==='in'?m.ttc:-m.ttc));
+const decoupe=(ttc,taux)=>{const ht=r2(ttc/(1+taux/100));return{ht,tva:r2(ttc-ht)}};
+const totF=f=>{const ht=som(f.lignes||[],l=>l.q*l.pu),tva=r2(ht*(f.taux||0)/100);return{ht,tva,ttc:r2(ht+tva)}};
+const retard=f=>f.statut==='envoyee'&&f.echeance&&f.echeance<auj();
+
+// ── Échéancier ──
+const L={impots:'https://www.impots.gouv.fr/professionnel',portail:'https://www.portailpro.gouv.fr',cfe:'https://www.impots.gouv.fr/formulaire/1447-c-sd/declaration-initiale-de-cotisation-fonciere-des-entreprises',acre:'https://www.urssaf.fr/accueil/exoneration-acre-createur.html',ae:'https://www.autoentrepreneur.urssaf.fr',annuaire:'https://annuaire-entreprises.data.gouv.fr',pa:'https://www.impots.gouv.fr/facturation-electronique-et-plateformes-agreees',inpi:'https://procedures.inpi.fr'};
+function echeances(){
+  const r=R(),o=[],A=(id,date,t,d,url,site,form)=>o.push({id,date,t,d,url,site,form}),y=+(r.debut||auj()).slice(0,4),now=+auj().slice(0,4);
+  A('siret','','Retrouver ton SIRET et ton code APE','Cherche le nom de l’entreprise. Note le SIREN, le SIRET, le code APE et la date de création, puis reporte-les dans Réglages.',L.annuaire,'Annuaire des entreprises');
+  A('espacepro','','Créer l’espace professionnel des impôts','Il sert à déposer la CFE, la TVA et l’impôt. Le code d’activation peut arriver par courrier, donc lance-le tout de suite.',L.impots,'impots.gouv.fr','espace');
+  A('cfe1447',`${y}-12-31`,`Déposer la déclaration initiale de CFE (1447-C-SD)`,`Obligatoire pour une entreprise créée en ${y}, même sans chiffre d’affaires et même si tu travailles chez toi. Rien à payer pour ${y}. Demande les exonérations dans ce formulaire.`,L.cfe,'impots.gouv.fr','cfe');
+  const lim=r.debut?iso(new Date(jour(r.debut).getTime()+60*864e5+36e5*2)):'';
+  A('acre',lim,'Demander l’ACRE (réduction de cotisations)',`Elle n’est plus automatique. La demande se fait dans les 60 jours après le début d’activité. ${lim&&lim<auj()?'Le délai semble dépassé : écris quand même à l’Urssaf pour demander si un dossier est encore recevable.':'Fais-la dès que tu as le justificatif du guichet unique.'}${r.forme==='societe'?' En société, elle ne sert que si le dirigeant se verse une rémunération.':''}`,L.acre,'Urssaf','acre');
+  A('pa','2026-09-01','Choisir une plateforme pour recevoir les factures électroniques','Toutes les entreprises doivent pouvoir recevoir des factures électroniques depuis le 1er septembre 2026. Beaucoup de banques et logiciels en proposent une gratuite.',L.pa,'impots.gouv.fr','pa');
+  A('pa2','2027-09-01','Émettre tes factures au format électronique','À partir de cette date, tes factures aux entreprises passent par ta plateforme agréée. Les PDF envoyés par mail ne suffiront plus.',L.pa,'impots.gouv.fr');
+  A('assurance','','Vérifier l’assurance responsabilité civile professionnelle','Obligatoire pour certains métiers, très conseillée si tu interviens chez des clients ou organises des événements.');
+  A('arnaques','','Ignorer les faux courriers payants','Après une création, des sociétés envoient de faux avis (« répertoire », « registre », « RGPD ») à payer. Les vrais organismes sont l’Urssaf, les impôts, l’INPI et le greffe.');
+  for(let a=Math.max(y+1,now);a<=now+1;a++)A('cfepaie'+a,`${a}-12-15`,`Payer la CFE ${a}`,'L’avis n’est pas envoyé par courrier : il arrive dans l’espace professionnel des impôts en novembre.',L.impots,'impots.gouv.fr');
+  if(r.forme==='micro'){
+    A('ae','','Créer le compte auto-entrepreneur Urssaf','C’est là que tu déclares ton chiffre d’affaires et que tu paies les cotisations.',L.ae,'autoentrepreneur.urssaf.fr','ca');
+    if(r.debut){const[a,m]=r.debut.split('-').map(Number);
+      if(r.periode==='mois'){let d=new Date(a,m+4,0),deb=r.debut;for(let i=0;i<14;i++){const fin=new Date(d.getFullYear(),d.getMonth(),0);A('ca'+iso(d),iso(d),`Déclarer le chiffre d’affaires ${i?'('+fin.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+')':'depuis le début d’activité'}`,resumeCA(deb,iso(fin)),L.ae,'autoentrepreneur.urssaf.fr','ca');deb=iso(new Date(d.getFullYear(),d.getMonth(),1));d=new Date(d.getFullYear(),d.getMonth()+2,0)}}
+      else{let q=Math.floor((m-1)/3)+2,deb=r.debut;for(let i=0;i<5;i++){const fin=finMois(a,q*3),d=finMois(a,q*3+1);A('ca'+d,d,`Déclarer le chiffre d’affaires ${i?`du ${Math.ceil(+fin.slice(5,7)/3)}${fin.slice(5,7)==='03'?'er':'e'} trimestre ${fin.slice(0,4)}`:'depuis le début d’activité'}`,resumeCA(deb,fin),L.ae,'autoentrepreneur.urssaf.fr','ca');deb=iso(new Date(+fin.slice(0,4),+fin.slice(5,7),1));q++}}
+      A('vl',finMois(a,m+3),'Décider du versement libératoire de l’impôt',`Tu peux payer l’impôt en même temps que les cotisations (${nfr(BAR[r.activite].vl)} % du chiffre d’affaires). Si tu ne paies pas d’impôt sur le revenu, ce n’est pas intéressant.`,L.ae,'autoentrepreneur.urssaf.fr');
+    }
+    for(let a=now;a<=now+1;a++)if(a>y)A('2042'+a,`${a}-05-25`,`Reporter ton chiffre d’affaires dans ta déclaration de revenus ${a}`,`Formulaire 2042-C-PRO. Chiffre d’affaires ${a-1} noté ici : ${eur(ca(a-1))}. La date exacte dépend de ton département.`,'https://www.impots.gouv.fr/particulier','impots.gouv.fr');
+  }
+  if(r.forme==='societe'){
+    const c=r.cloture||`${y}-12-31`;let[ca0,cm]=c.split('-').map(Number);const fd=iso(new Date(ca0,cm+3,15)),civ=cm===12;
+    A('be','','Vérifier la déclaration des bénéficiaires effectifs','Elle se fait normalement à la création, sur le guichet unique. Vérifie qu’elle a bien été déposée avec ton dossier.',L.inpi,'Guichet unique INPI');
+    A('2065',civ?`${ca0+1}-05-04`:finMois(ca0,cm+3),`Déposer la déclaration de résultats (2065) de l’exercice clos le ${dF(c)}`,`En ligne, 15 jours de plus sont accordés. Un expert-comptable ou un logiciel est quasi indispensable ici. Résultat estimé avec tes saisies : ${eur(resultat(exo(r,c)))}.`,L.impots,'impots.gouv.fr');
+    A('2572',civ?`${ca0+1}-05-15`:fd,'Payer le solde de l’impôt sur les sociétés (2572)','Pas d’acompte la première année. À déposer même si l’impôt est de 0 €.',L.impots,'impots.gouv.fr');
+    A('ag',finMois(ca0,cm+6),'Approuver les comptes entre associés','Rédige un procès-verbal d’assemblée dans les 6 mois après la clôture.');
+    A('depot',finMois(ca0,cm+8),'Déposer les comptes au greffe','Dans le mois qui suit l’approbation, ou deux mois en ligne. Tu peux demander la confidentialité.',L.inpi,'Guichet unique INPI');
+    A('dsn','','Rémunération du président','Tant que personne n’est payé, il n’y a pas de bulletin de paie. Avant la première rémunération, il faut mettre en place la paie et la DSN.','https://www.urssaf.fr','Urssaf');
+  }
+  if(r.tva==='reel'){const d=jour(auj()),n=r.tvaPeriode==='mois'?1:3;for(let i=0;i<4;i++){const m0=n===1?d.getMonth()-1+i:Math.floor(d.getMonth()/3)*3-3+i*3,deb=iso(new Date(d.getFullYear(),m0,1)),fin=iso(new Date(d.getFullYear(),m0+n,0)),due=iso(new Date(d.getFullYear(),m0+n,19));if(r.debut&&fin<r.debut)continue;A('tva'+fin,due,`Déclarer la TVA (${n===1?'':dF(deb,{month:'long'})+' à '}${dF(fin,{month:'long',year:'numeric'})})`,resumeTVA(deb,fin)+' La date exacte est affichée dans ton espace professionnel.',L.impots,'impots.gouv.fr')}}
+  return o.map(e=>({...e,fait:S.D.taches[e.id]}));
+}
+const entre=(a,b)=>mv().filter(m=>m.date>=a&&m.date<=b);
+const resumeCA=(a,b)=>{const r=R(),l=entre(a,b).filter(m=>imposable(r,m)),v=som(l,m=>m.ht);return `Du ${dF(a)} au ${dF(b)}. Montant à déclarer d’après tes saisies : ${eur(Math.round(v))}, soit environ ${eur(som(l,m=>m.ht*tauxCot(r,m.date)/100))} de cotisations. À faire même à 0 €.`};
+const resumeTVA=(a,b)=>{const l=entre(a,b),c=som(l.filter(m=>m.sens==='in'),m=>m.tva),d=som(l.filter(m=>m.sens==='out'&&m.cat!=='tva'),m=>m.tva);return `TVA encaissée ${eur(c)}, TVA récupérable ${eur(d)}, ${c-d>=0?'à payer':'crédit'} ${eur(Math.abs(c-d))}.`};
+const ca=a=>som(mv().filter(m=>m.sens==='in'&&m.cat==='vente'&&m.date.startsWith(String(a))),m=>m.ht);
+const resultat=e=>{const r=R(),l=mv().filter(m=>exo(r,m.date)===e);return r2(som(l.filter(m=>imposable(r,m)),m=>m.ht)-som(l.filter(deduct),m=>m.ht))};
+const jrs=d=>Math.round((jour(d)-jour(auj()))/864e5);
+const quand=d=>{const j=jrs(d);return j<0?`<span class="al">En retard, c’était le ${dF(d)}</span>`:j===0?'<span class="al">Aujourd’hui</span>':j===1?'<span class="al">Demain</span>':j<=21?`<span class="al">Dans ${j} jours</span>, le ${dF(d)}`:`Le ${dF(d)}`};
+
+// ── Vues ──
+const ligneM=m=>`<li><button class="mvt" data-mv="${esc(m.id)}"><span>${esc(m.libelle||NOMC[m.cat])}<br><span class="s">${dF(m.date,{day:'numeric',month:'short'})}, ${esc(NOMC[m.cat]||'')}${m.par?', noté par '+esc(m.par):''}</span></span><b>${m.sens==='in'?'+':'−'} ${eur(m.ttc)}</b></button></li>`;
+const tache=(e,court)=>`<li class="tache ${e.fait?'ok':''}"><input type="checkbox" id="t-${esc(e.id)}" data-tache="${esc(e.id)}" ${e.fait?'checked':''}><div><label class="t" for="t-${esc(e.id)}">${esc(e.t)}</label>${e.fait?`<p class="s">Fait le ${dF(e.fait.date)}${e.fait.par?' par '+esc(e.fait.par):''}</p>`:`${e.date?`<p>${quand(e.date)}</p>`:''}${court===true?'':`<p class="s">${esc(e.d)}</p>`}<div class="rang" style="margin:4px 0 0;gap:4px 18px">${e.form?`<button class="lien" data-form="${e.form}">Voir les réponses préremplies</button>`:''}${e.url&&(court!==true||!e.form)?`<a href="${e.url}" target="_blank" rel="noopener" style="min-height:44px;display:inline-flex;align-items:center">Ouvrir ${esc(e.site)}</a>`:''}</div>`}</div></li>`;
+const vues={
+ accueil(){
+  const r=R(),p=provision(),s=solde(),dispo=r2(s-p.total),l=mv(),ec=echeances().filter(e=>!e.fait),prio=e=>{const j=jrs(e.date);return j>=0&&j<=31?j:j<0?100-j/1e4:200+j},dat=ec.filter(e=>e.date).sort((a,b)=>prio(a)-prio(b)).slice(0,3),att=fac().filter(f=>f.type==='emise'&&f.statut==='envoyee'),ap=fac().filter(f=>f.type==='recue'&&f.statut==='envoyee');
+  const ms=[5,4,3,2,1,0].map(i=>{const d=jour(auj().slice(0,8)+'01');d.setMonth(d.getMonth()-i);return iso(d).slice(0,7)});
+  const vin=ms.map(m=>som(l.filter(x=>x.sens==='in'&&x.date.startsWith(m)),x=>x.ttc)),vout=ms.map(m=>som(l.filter(x=>x.sens==='out'&&x.date.startsWith(m)),x=>x.ttc));
+  G.flux={type:'colonnes',titre:'Rentrées et sorties sur six mois',labels:ms.map(m=>dF(m+'-01',{month:'short'})),longs:ms.map(m=>dF(m+'-01',{month:'long',year:'numeric'})),series:[{nom:'Rentrées',coul:'--g1',v:vin},{nom:'Sorties',coul:'--g2',v:vout}]};
+  return `${!r.forme?`<div class="note"><p><b>Pour commencer, dis-moi quelle forme a l’entreprise.</b> C’est écrit sur le justificatif de création. Les montants à mettre de côté en dépendent.</p><div class="rang"><button class="btn" data-forme="micro">Micro-entreprise</button><button class="btn" data-forme="societe">Société (SAS, SARL…)</button></div></div>`:!r.debut?`<div class="note"><p>Ajoute la date de début d’activité pour afficher les bonnes échéances. <button class="lien" data-reg>Compléter</button></p></div>`:''}
+  <section class="tete"><div><p class="gros">${eur(dispo)}</p><p>${dispo<0?'Attention : il manque de l’argent pour payer ce que tu devras à l’État.':'que tu peux vraiment utiliser.'} Il y a ${eur(s)} sur le compte.</p></div>
+  <div class="cote">À garder de côté<b class="n">${eur(p.total)}</b><dl>${r.tva==='reel'?`<dt>TVA à reverser</dt><dd>${eur(p.tva)}</dd>`:''}${r.forme==='micro'?`<dt>Cotisations Urssaf</dt><dd>${eur(p.cot)}</dd><dt>Impôt sur le revenu</dt><dd>${eur(p.imp)}</dd>`:r.forme==='societe'?`<dt>Impôt sur les sociétés</dt><dd>${eur(p.imp)}</dd>`:'<dt>Choisis d’abord la forme de l’entreprise</dt><dd></dd>'}</dl>${p.credit?`<p style="margin:10px 0 0">L’État te doit ${eur(p.credit)} de TVA.</p>`:''}</div></section>
+  <div class="duo"><section><h2>À faire en premier</h2><ul class="liste">${dat.map(e=>tache(e,true)).join('')}</ul><div class="rang"><button class="btn g" data-tab="demarches">Voir toutes les démarches</button></div></section>
+  <section>${l.length?`<h2>Rentrées et sorties</h2><div data-g="flux"></div>`:`<h2>Ta première ligne</h2><p>Appuie sur + à chaque rentrée ou sortie d’argent. L’appli dit tout de suite combien mettre de côté.</p><p class="s">Commence par noter l’argent déjà sur le compte dans <button class="lien" data-reg>Réglages</button>.</p>`}</section></div>
+  ${att.length||ap.length?`<h2>Factures en attente</h2><div class="dl" style="max-width:460px">${att.length?`<span>${att.length} à encaisser</span><b>${eur(som(att,f=>totF(f).ttc))}</b>`:''}${ap.length?`<span>${ap.length} à payer</span><b>${eur(som(ap,f=>totF(f).ttc))}</b>`:''}</div>${att.some(retard)?`<p class="al">${att.filter(retard).length} facture en retard de paiement : pense à relancer.</p>`:''}`:''}
+  ${r.forme?seuils():''}
+  ${l.length?`<h2>Derniers mouvements</h2><ul class="liste">${l.slice(0,6).map(ligneM).join('')}</ul>`:''}`;
+ },
+ argent(){
+  const l=mv(),ans=[...new Set([an,+auj().slice(0,4),...l.map(m=>+m.date.slice(0,4))])].sort((a,b)=>b-a),la=l.filter(m=>m.date.startsWith(String(an))),par={};la.forEach(m=>(par[m.date.slice(0,7)]??=[]).push(m));
+  const dep={};la.filter(m=>m.sens==='out').forEach(m=>dep[m.cat]=r2((dep[m.cat]||0)+m.ttc));const td=Object.entries(dep).sort((a,b)=>b[1]-a[1]),mx=td[0]?.[1]||1;
+  return `<h2 style="margin-top:14px">Entrées et sorties</h2><div class="rang">${ans.map(a=>`<button class="btn ${a===an?'':'g'}" data-an="${a}">${a}</button>`).join('')}</div>
+  <div class="dl" style="max-width:460px"><span>Rentré</span><b>${eur(som(la.filter(m=>m.sens==='in'),m=>m.ttc))}</b><span>Sorti</span><b>${eur(som(la.filter(m=>m.sens==='out'),m=>m.ttc))}</b><span>Chiffre d’affaires hors taxes</span><b>${eur(ca(an))}</b></div>
+  <div class="rang"><button class="btn" id="plus2">Ajouter</button>${la.length?'<button class="btn g" id="csv">Exporter pour le comptable</button>':''}</div>
+  ${td.length>1?`<h2>Où part l’argent</h2><div style="max-width:620px">${td.slice(0,8).map(([c,v])=>`<div style="margin:10px 0"><div class="dl"><span>${esc(NOMC[c])}</span><b>${eur(v)}</b></div><div class="jauge" style="background:none"><i style="width:${Math.max(1,v/mx*100)}%;background:var(--g2);border-radius:0 4px 4px 0"></i></div></div>`).join('')}</div>`:''}
+  ${Object.keys(par).sort().reverse().map(m=>`<h3>${esc(dF(m+'-01',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()))}</h3><ul class="liste">${par[m].map(ligneM).join('')}</ul>`).join('')||'<p>Rien de noté pour cette année.</p>'}`;
+ },
+ factures(){
+  const l=fac().filter(f=>f.type===fFac),nomS={brouillon:'Brouillon',envoyee:fFac==='emise'?'En attente de paiement':'À payer',payee:'Payée',annulee:'Annulée par un avoir'};
+  return `<h2 style="margin-top:14px">Factures</h2><div class="seg" role="radiogroup" aria-label="Type de factures">${[['emise','Que j’envoie'],['recue','Que je reçois']].map(([v,n])=>`<label><input type="radio" name="ff" value="${v}" ${v===fFac?'checked':''}><span>${n}</span></label>`).join('')}</div>
+  <div class="rang"><button class="btn" data-nf="${fFac}">${fFac==='emise'?'Créer une facture':'Noter une facture reçue'}</button></div>
+  ${l.length?`<ul class="liste">${l.map(f=>`<li><button class="mvt" data-fac="${esc(f.id)}"><span><b>${esc(f.client||'Sans nom')}</b><br><span class="s">${f.numero?esc(f.numero)+', ':''}${dF(f.date,{day:'numeric',month:'short',year:'numeric'})}</span></span><span style="text-align:right"><b>${eur(totF(f).ttc)}</b><br><span class="s ${retard(f)?'al':''}">${retard(f)?`En retard de ${-jrs(f.echeance)} jours`:nomS[f.statut]}</span></span></button></li>`).join('')}</ul>`:`<p>${fFac==='emise'?'Crée ta première facture : le numéro, les mentions obligatoires et le PDF sont faits pour toi.':'Note ici les factures de tes fournisseurs pour ne rien oublier de payer.'}</p>`}
+  <div class="note"><p><b>Factures électroniques.</b> Depuis le 1er septembre 2026, l’entreprise doit pouvoir en recevoir par une plateforme agréée. À partir du 1er septembre 2027, il faudra aussi envoyer les tiennes par cette plateforme. D’ici là, le PDF créé ici suffit pour tes clients. <button class="lien" data-form="pa">Choisir une plateforme</button></p></div>`;
+ },
+ demarches(){
+  const e=echeances(),af=e.filter(x=>!x.fait),u=af.filter(x=>x.date&&jrs(x.date)<=31).sort((a,b)=>a.date.localeCompare(b.date)),v=af.filter(x=>x.date&&jrs(x.date)>31).sort((a,b)=>a.date.localeCompare(b.date)),n=af.filter(x=>!x.date),f=e.filter(x=>x.fait);
+  return `<h2 style="margin-top:14px">Tes démarches</h2><p>${f.length} sur ${e.length} ${f.length>1?'sont faites':'est faite'}. Coche au fur et à mesure : ton associé voit la même liste.</p>
+  ${u.length?`<h2>Urgent</h2><ul class="liste">${u.map(e=>tache(e)).join('')}</ul>`:''}<h2>À faire dès que possible</h2><ul class="liste">${n.map(e=>tache(e)).join('')}</ul>
+  <h2>Formulaires préremplis</h2><p>Les réponses viennent de tes réglages. Ouvre le site officiel à côté et recopie.</p><div class="rang">${Object.entries(FORMS).map(([k,x])=>`<button class="btn g" data-form="${k}">${esc(x.nom)}</button>`).join('')}</div>
+  ${v.length?`<h2>Plus tard</h2><ul class="liste">${v.map(e=>tache(e)).join('')}</ul>`:''}${f.length?`<h2>Fait</h2><ul class="liste">${f.map(e=>tache(e)).join('')}</ul>`:''}
+  <p class="s">Règles relevées fin 2026 sur les sites de l’Urssaf, des impôts et de service-public.gouv.fr. En cas de doute, la date affichée dans ton espace en ligne est la bonne.</p>`;
+ }};
+function seuils(){
+  const r=R(),b=BAR[r.activite],y=auj().slice(0,4),c=ca(y),j=[];
+  if(r.tva==='franchise')j.push(['Avant de devoir facturer la TVA',c,b.tva]);if(r.forme==='micro')j.push(['Avant de sortir de la micro-entreprise',c,b.plafond]);
+  return j.length?`<h2>Seuils à surveiller</h2><div class="duo">${j.map(([n,v,m])=>`<div><div class="dl"><span>${n}</span><b>${eur(v)} sur ${eur(m)}</b></div><div class="jauge"><i style="width:${Math.min(100,v/m*100)}%"></i></div></div>`).join('')}</div>${r.debut&&r.debut.startsWith(y)?'<p class="s">Année de création : les seuils se calculent au prorata des jours d’activité, donc garde de la marge.</p>':''}`:'';
+}
+// ── Formulaires préremplis ──
+const FORMS={
+ cfe:{nom:'CFE : 1447-C-SD',url:L.cfe,site:'le formulaire officiel',intro:'À déposer avant le 31 décembre de l’année de création, depuis l’espace professionnel des impôts ou auprès du service des impôts des entreprises.',champs:r=>[['Dénomination ou nom',r.nom],['SIRET',r.siret],['Code APE (NAF)',r.ape],['Activité exercée',r.objet],['Adresse de l’établissement',r.adresse],['Date de début d’activité',dF(r.debut)],['Origine','Création d’un établissement'],['Tu travailles chez toi ?',r.domicile===false?'Non':r.domicile?'Oui, coche « activité à domicile »':''],['Surface utilisée pour l’activité',r.surface?r.surface+' m²':''],['Statut d’occupation',r.occupation],['Nombre de salariés','0 (à corriger si tu en as)'],['Chiffre d’affaires de l’année de création',eur(ca((r.debut||auj()).slice(0,4)))],['Exonérations','À demander ici si l’adresse est en zone France ruralités revitalisation ou en quartier prioritaire']]},
+ acre:{nom:'ACRE',url:L.acre,site:'la page ACRE de l’Urssaf',intro:'À envoyer dans les 60 jours après le début d’activité. Sans réponse sous un mois, la demande est acceptée.',champs:r=>[['Nom et prénom du demandeur',r.a1],['SIRET',r.siret],['Forme de l’entreprise',r.forme==='micro'?'Micro-entreprise':r.forme==='societe'?r.formeNom||'Société':''],['Date de début d’activité',dF(r.debut)],['Date limite de la demande',r.debut?dF(iso(new Date(jour(r.debut).getTime()+60*864e5+72e5))):''],['Motif d’éligibilité','18 à 25 ans révolus (à changer si ce n’est pas ton cas)'],['ACRE déjà obtenue dans les 3 dernières années','Non (à vérifier)'],...(r.forme==='societe'?[['Part du capital du demandeur',r.parts]]:[]),['Pièces à joindre','Justificatif du guichet unique, pièce d’identité. PDF ou JPEG, 2 Mo maximum par fichier, 4 fichiers']]},
+ espace:{nom:'Espace pro des impôts',url:L.impots,site:'impots.gouv.fr',intro:'Choisis « Créer mon espace professionnel ». Garde le SIREN sous la main.',champs:r=>[['SIREN',r.siren||(r.siret||'').replace(/\s/g,'').slice(0,9)],['Dénomination',r.nom],['Adresse email',r.email],['Représentant',r.a1],['Services à activer','TVA, CFE, Impôt sur les sociétés ou paiement, Messagerie']]},
+ ca:{nom:'Chiffre d’affaires Urssaf',url:L.ae,site:'autoentrepreneur.urssaf.fr',intro:'Seulement pour une micro-entreprise. On déclare ce qui est encaissé, pas ce qui est facturé. Même à 0 €.',champs:r=>{const e=echeances().filter(x=>x.id.startsWith('ca2')&&!x.fait).sort((a,b)=>a.date.localeCompare(b.date))[0];return[['SIRET',r.siret],['Prochaine échéance',e?dF(e.date):''],['Rubrique',BAR[r.activite].nom],['Montant à déclarer',e?(e.d.match(/saisies : ([^€]+€)/)?.[1]||''):''],['Versement libératoire',r.vl?'Oui':'Non']]}},
+ pa:{nom:'Plateforme de factures',url:L.pa,site:'la liste officielle des plateformes',intro:'Choisis une plateforme agréée dans la liste officielle. Regarde d’abord si ta banque en propose une : tu n’auras rien d’autre à installer.',champs:r=>[['SIREN',r.siren],['Dénomination',r.nom],['Adresse',r.adresse],['Email de réception',r.email],['Régime de TVA',r.tva==='franchise'?'Franchise en base':'Réel normal'],['Ce qu’il faut vérifier','Réception gratuite, envoi inclus pour septembre 2027, accès pour deux personnes, export comptable']]}};
+
+const V=(o,n)=>esc(o[n]??'');
+const ch=(n,l,o,x='',s='')=>`<label class="ch">${l}<input id="f-${n}" name="${n}" value="${V(o,n)}" ${x}>${s?`<small>${s}</small>`:''}</label>`;
+const sel=(n,l,o,op,s='')=>`<label class="ch">${l}<select id="f-${n}" name="${n}">${op.map(([v,t])=>`<option value="${v}" ${String(o[n])===String(v)?'selected':''}>${t}</option>`).join('')}</select>${s?`<small>${s}</small>`:''}</label>`;
+const nfr=v=>v===undefined||v===''||v===null?'':String(v).replace('.',',');
+const ligneF=(l={},i=uid())=>`<div class="lg-l" data-l><input id="d${i}" name="d${i}" data-k="d" value="${esc(l.d)}" aria-label="Description" placeholder="Prestation"><input id="q${i}" name="q${i}" data-k="q" inputmode="decimal" value="${nfr(l.q??1)}" aria-label="Quantité"><input id="p${i}" name="p${i}" data-k="pu" inputmode="decimal" value="${nfr(l.pu)}" aria-label="Prix unitaire hors taxes" placeholder="Prix HT"><button type="button" class="lien" data-oteL aria-label="Retirer la ligne">×</button></div>`;
+const F={
+ mv(o){const r=R(),m=o.id?S.D.mouvements[o.id]||{}:{sens:o.sens||'in',date:auj()},cs=m.sens==='in'?CIN:COUT;const tx=m.taux??(r.tva==='reel'?20:0);
+  return `<h2>${o.id?'Modifier':'Nouvelle ligne'}</h2><div class="seg" role="radiogroup" aria-label="Sens">${[['in','Rentrée'],['out','Sortie']].map(([v,n])=>`<label><input type="radio" name="sens" value="${v}" ${v===m.sens?'checked':''}><span>${n}</span></label>`).join('')}</div>
+  <input class="montant" id="f-ttc" name="ttc" inputmode="decimal" aria-label="Montant total en euros" placeholder="0 €" value="${nfr(m.ttc)}" required><div class="calc" id="calc" hidden></div>
+  <label class="ch">Catégorie<select id="f-cat" name="cat">${cs.map(([v,n])=>`<option value="${v}" ${v===m.cat?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${ch('libelle','De qui, pour quoi ?',m,'maxlength="90" placeholder="Client, fournisseur…"')}<div class="deux">${ch('date','Date',m,'type="date" required')}<label class="ch" id="ltaux">TVA comprise<select id="f-taux" name="taux">${[0,20,10,5.5,2.1].map(t=>`<option value="${t}" ${t===tx?'selected':''}>${t?nfr(t)+' %':'Aucune'}</option>`).join('')}</select></label></div>`},
+ fac(o){const r=R(),f=o.id?S.D.factures[o.id]||{}:{type:o.type||'emise',date:auj(),echeance:iso(new Date(Date.now()+30*864e5)),taux:r.tva==='reel'?20:0,lignes:[{}],op:'Prestation de services'};const em=f.type==='emise',fige=em&&f.statut&&f.statut!=='brouillon';
+  if(fige||(!em&&o.id&&!o.ed)){const t=totF(f);return `<h2>${em?(f.avoir?'Avoir ':'Facture ')+esc(f.numero):'Facture reçue'}</h2><p><b>${esc(f.client)}</b><br><span class="s">Émise le ${dF(f.date)}${f.echeance?`, à payer avant le ${dF(f.echeance)}`:''}</span></p><ul class="liste">${f.lignes.map(l=>`<li class="mvt"><span>${esc(l.d)}<br><span class="s">${nfr(l.q)} × ${eur(l.pu)}</span></span><b>${eur(l.q*l.pu)}</b></li>`).join('')}</ul><div class="dl" style="margin:12px 0"><span>Hors taxes</span><b>${eur(t.ht)}</b><span>TVA</span><b>${eur(t.tva)}</b><span>Total</span><b>${eur(t.ttc)}</b></div>`}
+  return `<h2>${em?(o.id?'Facture en brouillon':'Nouvelle facture'):'Facture reçue'}</h2><input type="hidden" name="type" value="${f.type}">${em&&!(r.nom&&r.siret&&r.adresse)?'<div class="note">Il manque le nom, le SIRET ou l’adresse de l’entreprise pour une facture valable. <button type="button" class="lien" data-reg>Compléter</button></div>':''}
+  ${ch('client',em?'Client':'Fournisseur',f,'required list="clients"')}<datalist id="clients">${[...new Set(fac().map(x=>x.client))].map(c=>`<option>${esc(c)}`).join('')}</datalist>
+  ${em?`${ch('cadresse','Adresse du client',f)}${ch('csiren','SIREN du client',f,'inputmode="numeric"','Obligatoire si le client est une entreprise.')}${sel('op','Type d’opération',f,[['Prestation de services','Prestation de services'],['Livraison de biens','Livraison de biens'],['Livraison de biens et prestation de services','Les deux']])}`:ch('numero','Numéro de la facture',f)}
+  <div class="deux">${ch('date','Date',f,'type="date" required')}${ch('echeance','À payer avant le',f,'type="date"')}</div>${em?ch('presta','Date ou période de la prestation',f,'placeholder="Janvier 2027"'):''}
+  <h3>Lignes</h3><div id="lignes">${f.lignes.map(l=>ligneF(l)).join('')}</div><button type="button" class="lien" id="ajL">Ajouter une ligne</button>
+  ${em&&r.tva==='franchise'?'<input type="hidden" name="taux" value="0"><p class="s">Franchise de TVA : la mention obligatoire est ajoutée toute seule.</p>':sel('taux','TVA',f,[[20,'20 %'],[10,'10 %'],[5.5,'5,5 %'],[2.1,'2,1 %'],[0,'Aucune']])}<div class="dl" id="totF" style="margin:12px 0;font-size:19px"></div>`},
+ reg(){const r=R();return `<h2>Réglages de l’entreprise</h2><p class="s">Tout ce que tu remplis ici se recopie dans les factures et les formulaires.</p>
+  ${sel('forme','Forme',r,[['','À choisir'],['micro','Micro-entreprise'],['societe','Société (SAS, SASU, SARL…)']])}${ch('formeNom','Forme exacte',r,'placeholder="SAS, SARL…"')}${ch('nom','Nom de l’entreprise',r)}${sel('activite','Activité principale',r,Object.entries(BAR).map(([k,b])=>[k,b.nom]))}${ch('objet','Activité en quelques mots',r)}
+  ${ch('siret','SIRET',r,'inputmode="numeric"')}<div class="deux">${ch('ape','Code APE',r)}${ch('rcs','Ville du RCS (société)',r)}</div>${ch('adresse','Adresse du siège',r)}<div class="deux">${ch('debut','Début d’activité',r,'type="date"')}${ch('capital','Capital en euros',r,'inputmode="decimal"')}</div>${ch('email','Email de l’entreprise',r,'type="email"')}${ch('iban','IBAN pour les factures',r)}
+  <h3>Les associés</h3><div class="deux">${ch('a1','Toi (nom, prénom)',r)}${ch('a2','Ton associé',r)}</div>${ch('parts','Répartition des parts',r,'placeholder="50 / 50"')}
+  <h3>Impôts et cotisations</h3>${sel('tva','TVA',r,[['franchise','Franchise : pas de TVA sur mes factures'],['reel','Je facture la TVA']],'Par défaut, une petite entreprise est en franchise.')}${sel('tvaPeriode','Déclaration de TVA',r,[['trimestre','Tous les trois mois'],['mois','Tous les mois']])}
+  <h3>Si micro-entreprise</h3>${sel('periode','Déclaration à l’Urssaf',r,[['trimestre','Tous les trois mois'],['mois','Tous les mois']])}<label class="co"><input type="checkbox" id="f-acre" name="acre" ${r.acre?'checked':''}>ACRE accordée par l’Urssaf</label><label class="co"><input type="checkbox" id="f-vl" name="vl" ${r.vl?'checked':''}>Versement libératoire de l’impôt</label>${ch('tauxCot','Taux de cotisations en %',{tauxCot:nfr(r.tauxCot)},`inputmode="decimal" placeholder="${nfr(BAR[r.activite].cot)}"`,'Laisse vide pour utiliser le taux 2026. À mettre à jour si l’Urssaf le change.')}${ch('ir','Ton taux d’impôt sur le revenu en %',{ir:nfr(r.ir)},'inputmode="decimal"','0 si tu ne paies pas d’impôt.')}
+  <h3>Si société</h3>${ch('cloture','Fin du premier exercice',r,'type="date"','Écrite dans les statuts, souvent le 31 décembre.')}
+  <h3>Local</h3><label class="co"><input type="checkbox" id="f-domicile" name="domicile" ${r.domicile?'checked':''}>L’entreprise est chez l’un de nous</label><div class="deux">${ch('surface','Surface utilisée (m²)',r,'inputmode="decimal"')}${sel('occupation','Occupation',r,[['','À choisir'],['Locataire','Locataire'],['Propriétaire','Propriétaire'],['Occupant à titre gratuit','Hébergé gratuitement'],['Domiciliation','Société de domiciliation']])}</div>
+  <h3>Compte et factures</h3>${ch('solde','Argent sur le compte avant la première ligne',{solde:nfr(r.solde)},'inputmode="decimal"')}<label class="ch">Mention de franchise de TVA dès 2027<textarea id="f-mentionTva" name="mentionTva" rows="3">${esc(r.mentionTva)}</textarea></label>
+  <h3>Sur ce téléphone</h3>${sel('moi','Qui utilise ce téléphone ?',{moi:toi()},[['','Non précisé'],...[r.a1,r.a2].filter(Boolean).map(n=>[esc(n),esc(n)])],'Sert à savoir qui a noté quoi. Enregistre d’abord les deux noms.')}`},
+ form(o){const f=FORMS[o.k],r=R();return `<h2>${esc(f.nom)}</h2><p>${esc(f.intro)}</p>${f.champs(r).map(([n,v],i)=>`<div class="case" style="border-top:1px solid var(--ligne)"><span class="s">${esc(n)}</span><span></span>${v?`<b id="c${i}">${esc(v)}</b><button type="button" class="lien" data-copie="c${i}">Copier</button>`:'<span class="vide">À compléter</span><button type="button" class="lien" data-reg>Remplir</button>'}</div>`).join('')}<div class="rang"><a class="btn" href="${f.url}" target="_blank" rel="noopener" style="text-decoration:none">Ouvrir ${esc(f.site)}</a></div>`}};
+function boutons(k,o){
+ if(k==='form')return'';
+ if(k==='fac'&&o.id){const f=S.D.factures[o.id]||{},em=f.type==='emise';
+  if(em&&f.statut!=='brouillon')return `${f.statut==='envoyee'?`<button type="button" class="btn" data-paye>${f.avoir?'Remboursé':'Le client a payé'}</button>`:''}<button type="button" class="btn g" id="pdf">Télécharger le PDF</button>${f.statut==='envoyee'&&!f.avoir&&retard(f)?'<button type="button" class="btn g" id="relance">Copier une relance</button>':''}${!f.avoir&&f.statut!=='annulee'?'<button type="button" class="btn g" id="avoir">Annuler avec un avoir</button>':''}`;
+  if(!em&&!o.ed)return `${f.statut==='envoyee'?'<button type="button" class="btn" data-paye>Je l’ai payée</button>':''}<button type="button" class="btn g" id="edF">Modifier</button><button type="button" class="btn g" id="suppr">Supprimer</button>`;
+  if(em)return '<button class="btn" value="ok">Enregistrer</button><button type="button" class="btn g" id="valider">Valider et numéroter</button><button type="button" class="btn g" id="suppr">Supprimer</button>'}
+ return `<button class="btn" value="ok">Enregistrer</button>${k==='fac'&&!o.id&&(o.type||'emise')==='emise'?'<button type="button" class="btn g" id="valider">Valider et numéroter</button>':''}${o.id&&k==='mv'?'<button type="button" class="btn g" id="suppr">Supprimer</button>':''}`;
+}
+function ouvrir(k,o={},v){dlg={k,o};const d=$('#dlg');d.innerHTML=`<form id="form">${F[k](o)}<div class="rang">${boutons(k,o)}<button type="button" class="btn g" id="ferme">Fermer</button></div></form>`;
+ if(v){for(const[n,x]of v){const e=$('#form').elements[n];if(!e)continue;if(e.type==='checkbox')e.checked=true;else e.value=x}}
+ if(!d.open)d.showModal();d.scrollTop=0;if(k==='mv'){calcM();if(!o.id&&!v)$('#f-ttc').focus()}if(k==='fac')calcF()}
+const fermer=()=>{dlg=null;$('#dlg').close();peindre(true)};
+$('#dlg').addEventListener('close',()=>{dlg=null;if(differe)peindre(true)});
+const lireLignes=()=>$$('#lignes [data-l]').map(l=>{const g=k=>l.querySelector(`[data-k=${k}]`).value;return{d:g('d').trim(),q:nb(g('q')),pu:nb(g('pu'))}}).filter(l=>l.d||l.pu);
+function calcF(){if(!$('#totF'))return;const f=$('#form').elements,t=totF({lignes:lireLignes(),taux:nb(f.taux.value)});$('#totF').innerHTML=`${t.tva?`<span>Hors taxes</span><b>${eur(t.ht)}</b><span>TVA</span><b>${eur(t.tva)}</b>`:''}<span>Total</span><b>${eur(t.ttc)}</b>`}
+function lireM(){const e=$('#form').elements,ttc=Math.abs(nb(e.ttc.value)),hors=['apport','emprunt','remb','tva','urssaf','impot','cfe','rembasso','remuneration'].includes(e.cat.value);const taux=hors?0:nb(e.taux.value);return{sens:e.sens.value,ttc,taux,...decoupe(ttc,taux),cat:e.cat.value,libelle:e.libelle.value.trim(),date:e.date.value}}
+function calcM(){const c=$('#calc');if(!c)return;const m=lireM(),r=R();$('#ltaux').style.visibility=r.tva==='reel'||m.sens==='out'?'visible':'hidden';if(!m.ttc||m.sens!=='in'||!r.forme||!m.date){c.hidden=true;return}
+ const l=mv().filter(x=>x.id!==dlg.o.id),a=provision(l),b=provision([...l,m]),d=k=>Math.max(0,r2(b[k]-a[k])),t=r2(d('tva')+d('cot')+d('imp'));
+ c.hidden=false;c.innerHTML=t?`<b style="font-size:20px">Mets ${eur(t)} de côté</b><br>${[d('tva')&&`${eur(d('tva'))} de TVA`,d('cot')&&`${eur(d('cot'))} de cotisations`,d('imp')&&`${eur(d('imp'))} d’impôt`].filter(Boolean).join(', ')}. Il te reste ${eur(m.ttc-t)}.`:'<b>Rien à mettre de côté</b> pour cette rentrée.'}
+function numero(f){const y=f.date.slice(0,4),p=(f.avoir?'A':'F')+y+'-';const n=Math.max(0,...fac().filter(x=>x.numero?.startsWith(p)&&x.type==='emise').map(x=>+x.numero.slice(p.length)||0));return p+String(n+1).padStart(3,'0')}
+function lireF(){const e=Object.fromEntries(new FormData($('#form')));const a=S.D.factures[dlg.o.id]||{};return{...a,type:e.type,client:e.client.trim(),cadresse:e.cadresse?.trim()||'',csiren:e.csiren?.trim()||'',op:e.op||'',numero:e.type==='recue'?(e.numero||'').trim():a.numero||'',date:e.date,echeance:e.echeance,presta:e.presta?.trim()||'',taux:nb(e.taux),lignes:lireLignes(),statut:a.statut||(e.type==='emise'?'brouillon':'envoyee'),par:a.par||toi()}}
+function enrF(valide){const f=lireF();if(!f.client)return $('#f-client').reportValidity();if(!f.lignes.length||!totF(f).ht){const i=$('#lignes [data-k=pu]')||$('#ajL');i.setCustomValidity?.('Ajoute au moins une ligne avec un prix');i.reportValidity?.();i.oninput=()=>i.setCustomValidity('');return}
+ if(valide){f.statut='envoyee';f.numero=numero(f)}const id=dlg.o.id||uid();S.put('factures',id,f);fFac=f.type;if(valide)ouvrir('fac',{id});else fermer()}
+$('#dlg').addEventListener('submit',e=>{e.preventDefault();const{k,o}=dlg;
+ if(k==='mv'){const m=lireM();if(!m.ttc){const i=$('#f-ttc');i.setCustomValidity('Entre un montant plus grand que 0');i.reportValidity();i.oninput=()=>i.setCustomValidity('');return}const a=S.D.mouvements[o.id]||{};S.put('mouvements',o.id||uid(),{...a,...m,par:a.par||toi()});an=+m.date.slice(0,4);fermer()}
+ if(k==='fac')enrF(false);
+ if(k==='reg'){const f=Object.fromEntries(new FormData(e.target)),{moi,...g}=f;try{localStorage.setItem('cad-moi',moi||'')}catch{}
+  S.put('reglages','main',{...R(),...g,acre:!!f.acre,vl:!!f.vl,domicile:!!f.domicile,tauxCot:nb(f.tauxCot),ir:nb(f.ir),solde:nb(f.solde),siren:(f.siret||'').replace(/\s/g,'').slice(0,9),clotureMois:f.cloture?+f.cloture.slice(5,7):12});fermer()}});
+async function copier(t,b){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;(b.closest('dialog')||document.body).append(a);a.select();document.execCommand('copy');a.remove()}const x=b.textContent;b.textContent='Copié';setTimeout(()=>b.textContent=x,1500)}
+async function enregistrerFichier(nom,blob,b){
+ if(window.claude?.use){const d=await claude.use('downloads');if(d){try{await d.save({filename:nom,data:blob})}catch(e){if(b)b.textContent='Téléchargement annulé, réessayer'}return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+const charge=u=>new Promise((ok,ko)=>{if(window.jspdf)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
+async function pdf(id,b){
+ const x=b.textContent;b.disabled=true;b.textContent='Création du PDF…';
+ try{await charge('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js')}catch{b.disabled=false;b.textContent='Pas de connexion, réessayer';return}
+ const f=S.D.factures[id],r=R(),t=totF(f),d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),n=s=>String(s??'').replace(/[\u202f\u00a0]/g,' ').replace(/’/g,"'").replace(/−/g,'-'),eu=v=>n(new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v));
+ const T=(s,X,Y,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.t||10);const l=o.w?d.splitTextToSize(n(s),o.w):[n(s)];d.text(l,X,Y,{align:o.a||'left'});return Y+l.length*(o.t||10)*.42};
+ T(f.avoir?'Avoir':'Facture',18,30,{t:30,b:1});T(f.numero,192,24,{a:'right',b:1,t:12});T('Date : '+dF(f.date),192,30,{a:'right'});if(f.echeance&&!f.avoir)T('À payer avant le '+dF(f.echeance),192,35.5,{a:'right'});
+ let y=48;T('De',18,y,{t:9});T('À',110,y,{t:9});y+=6;let g=T(r.nom||r.a1,18,y,{b:1,t:12,w:80});g=T(r.adresse||'',18,g+1,{w:80});if(r.forme==='societe')g=T(`${r.formeNom||'Société'}${r.capital?` au capital de ${r.capital} €`:''}`,18,g+1,{w:80});else g=T('Entrepreneur individuel',18,g+1);g=T('SIRET '+(r.siret||''),18,g+1);if(r.rcs&&r.siren)g=T('RCS '+r.rcs+' '+r.siren,18,g+1);if(r.tva==='reel'&&r.siren){const c=(12+3*(Number(r.siren)%97))%97;g=T('TVA FR'+String(c).padStart(2,'0')+r.siren,18,g+1)}if(r.email)g=T(r.email,18,g+1);
+ let c=T(f.client,110,y,{b:1,t:12,w:80});c=T(f.cadresse||'',110,c+1,{w:80});if(f.csiren)c=T('SIREN '+f.csiren,110,c+1);y=Math.max(g,c)+10;
+ if(f.avoir)y=T('Annule la facture '+f.avoir,18,y,{b:1})+2;if(f.op)y=T('Type : '+f.op+(f.presta?`. Période : ${f.presta}`:''),18,y,{w:174})+4;
+ d.setFillColor(235,235,232);d.rect(18,y,174,9,'F');T('Description',21,y+6,{b:1});T('Quantité',122,y+6,{b:1,a:'right'});T('Prix HT',155,y+6,{b:1,a:'right'});T('Total HT',189,y+6,{b:1,a:'right'});y+=15;
+ f.lignes.forEach(l=>{if(y>240){d.addPage();y=25}const h=T(l.d,21,y,{w:80});T(nfr(l.q),122,y,{a:'right'});T(eu(l.pu),155,y,{a:'right'});T(eu(l.q*l.pu),189,y,{a:'right'});y=h+2;d.setDrawColor(210);d.line(18,y,192,y);y+=6});
+ if(y>225){d.addPage();y=25}y+=4;T('Total hors taxes',155,y,{a:'right'});T(eu(t.ht),189,y,{a:'right'});y+=6;if(f.taux){T(`TVA ${nfr(f.taux)} %`,155,y,{a:'right'});T(eu(t.tva),189,y,{a:'right'});y+=6}T(f.avoir?'Total':'Total à payer',150,y+3,{a:'right',b:1,t:13});T(eu(t.ttc),189,y+3,{a:'right',b:1,t:13});y+=16;
+ if(!f.taux)y=T(r.tva==='franchise'?(f.date<'2027-01-01'?'TVA non applicable, art. 293 B du CGI':r.mentionTva):'TVA à 0 %',18,y,{w:174})+3;if(r.iban&&!f.avoir)y=T('Paiement par virement. IBAN : '+r.iban,18,y,{w:174,b:1})+3;
+ if(!f.avoir)T("En cas de retard de paiement : pénalités au taux de trois fois l'intérêt légal et, entre professionnels, indemnité forfaitaire de 40 € pour frais de recouvrement. Pas d'escompte pour paiement anticipé.",18,y,{w:174,t:8.5});
+ b.disabled=false;b.textContent=x;await enregistrerFichier((f.numero||'facture')+'.pdf',d.output('blob'),b);
+}
+function csv(){const r=R(),q=s=>'"'+String(s??'').replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"',n=v=>String(r2(v||0)).replace('.',',');const l=mv().filter(m=>m.date.startsWith(String(an))).reverse();return new Blob(['\ufeffDate;Sens;Catégorie;Libellé;HT;TVA;TTC;Facture;Noté par\n'+l.map(m=>[m.date.split('-').reverse().join('/'),m.sens==='in'?'Rentrée':'Sortie',q(NOMC[m.cat]),q(m.libelle),n(m.ht),n(m.tva),n(m.ttc),q(m.facture?S.D.factures[m.facture]?.numero:''),q(m.par)].join(';')).join('\n')],{type:'text/csv;charset=utf-8'})}
+
+function peindre(force){
+ $('#err').innerHTML=S.erreur?`<div class="err"><div class="in">${esc(S.erreur)}</div></div>`:'';
+ if(!force&&$('#dlg').open){differe=true;return}differe=false;
+ $$('nav [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(!S.pret){$('#app').innerHTML=`<div class="in"><p style="padding:40px 0">${esc(S.msg)}</p></div>`;return}
+ $('#nom').textContent=R().nom||'Compta à deux';
+ $('#app').innerHTML=`<div class="in">${S.mode==='local'?'<div class="note">Page ouverte hors de Claude : les données restent sur cet appareil et ne sont pas partagées.</div>':''}${vues[tab]()}</div>`;dessiner();
+}
+document.addEventListener('input',e=>{if(!dlg)return;if(dlg.k==='mv'){if(e.target.name==='sens'){const v=e.target.value;$('#f-cat').innerHTML=(v==='in'?CIN:COUT).map(([a,b])=>`<option value="${a}">${b}</option>`).join('')}calcM()}if(dlg.k==='fac')calcF()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.tache){t.checked?S.put('taches',t.dataset.tache,{date:auj(),par:toi()}):S.del('taches',t.dataset.tache)}if(t.name==='ff'){fFac=t.value;peindre(true)}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.pret)return;const d=b.dataset,o=dlg?.o;
+ if(d.tab){tab=d.tab;try{localStorage.setItem('cad-tab',tab)}catch{}peindre(true);scrollTo(0,0)}
+ else if(b.id==='plus'||b.id==='plus2')ouvrir('mv');
+ else if(b.id==='ouvreReg'||'reg'in d)ouvrir('reg');
+ else if(d.forme)(S.put('reglages','main',{...R(),forme:d.forme}),ouvrir('reg'));
+ else if(d.mv)ouvrir('mv',{id:d.mv});else if(d.an){an=+d.an;peindre(true)}
+ else if(d.fac)ouvrir('fac',{id:d.fac});else if(d.nf)ouvrir('fac',{type:d.nf});else if(d.form)ouvrir('form',{k:d.form});
+ else if(d.copie)copier($('#'+d.copie).textContent,b);
+ else if(b.id==='ajL')$('#lignes').insertAdjacentHTML('beforeend',ligneF());
+ else if('otel'in d||'oteL'in d){b.closest('[data-l]').remove();calcF()}
+ else if(b.id==='valider')enrF(true);else if(b.id==='edF')ouvrir('fac',{...o,ed:1});
+ else if('paye'in d){const f=S.D.factures[o.id],t=totF(f),em=f.type==='emise',neg=t.ttc<0;const s=em!==neg?'in':'out';S.put('factures',o.id,{...f,statut:'payee',paye:auj()});S.put('mouvements','f'+o.id,{sens:s,date:auj(),ttc:Math.abs(t.ttc),ht:Math.abs(t.ht),tva:Math.abs(t.tva),taux:f.taux||0,cat:s==='in'?'vente':em?'autre':'achat',libelle:`${f.client}${f.numero?', '+f.numero:''}`,facture:o.id,par:toi()});fermer()}
+ else if(b.id==='avoir'){if(!d.sur){d.sur=1;b.textContent='Confirmer l’avoir';return}const f=S.D.factures[o.id],a={...f,avoir:f.numero,numero:'',date:auj(),echeance:'',lignes:f.lignes.map(l=>({...l,pu:-l.pu})),statut:f.statut==='payee'?'envoyee':'payee',par:toi()};a.numero=numero(a);S.put('factures',uid(),a);S.put('factures',o.id,{...f,statut:'annulee'});fermer()}
+ else if(b.id==='pdf')pdf(o.id,b);
+ else if(b.id==='csv')enregistrerFichier(`compta-${an}.csv`,csv(),b);
+ else if(b.id==='relance'){const f=S.D.factures[o.id];copier(`Bonjour,\n\nSauf erreur de ma part, la facture ${f.numero} du ${dF(f.date)}, d’un montant de ${eur(totF(f).ttc)}, devait être réglée avant le ${dF(f.echeance)}. Pouvez-vous me dire quand le virement sera fait ?\n\nMerci d’avance,\n${R().nom||toi()}`,b)}
+ else if(b.id==='ferme')fermer();
+ else if(b.id==='suppr'){if(!d.sur){d.sur=1;b.textContent='Confirmer la suppression';return}dlg.k==='mv'?S.del('mouvements',o.id):S.del('factures',o.id);fermer()}
+});
+window.claude?.hot?.snapshot(()=>({tab,an,fFac,dlg:dlg&&$('#dlg').open&&(dlg.k==='reg'||dlg.k==='mv')?{...dlg,v:[...new FormData($('#form'))]}:null}));
+const demarre=d=>{try{tab=d?.tab||localStorage.getItem('cad-tab')||'accueil'}catch{}if(!vues[tab])tab='accueil';an=d?.an||an;fFac=d?.fFac||fFac;peindre(true);if(d?.dlg){const t=setInterval(()=>{if(S.pret){clearInterval(t);ouvrir(d.dlg.k,d.dlg.o,d.dlg.v)}},100)}};
+window.claude?.hot?.ready?window.claude.hot.ready(demarre):demarre(window.claude?.hot?.data);
+window.__t={provision,tauxCot,finAcre,echeances,isBar,numero}; // utilisé par les tests
+}</script></body></html>
