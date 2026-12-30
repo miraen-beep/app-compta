@@ -1,0 +1,31 @@
+{
+ "id": "./entreprise",
+ "name": "Compta à deux",
+ "short_name": "Compta",
+ "description": "Comptabilité, factures et déclarations d'auto-entreprise.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#ffe600",
+ "theme_color": "#ffe600",
+ "icons": [
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

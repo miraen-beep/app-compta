@@ -5,6 +5,11 @@ function ouvrirStore(cle, cols, peindre){
   const D={},attente={},enCours={},recu=new Set();cols.forEach(c=>D[c]={});
   const S={D,pret:false,mode:'attente',msg:'Chargement de tes données…',erreur:''};
   const change=()=>peindre();
+  S.exporter=()=>JSON.stringify({appli:cle,version:1,date:auj(),donnees:D});
+  S.importer=async t=>{let j;try{j=JSON.parse(t)}catch{return'Ce fichier n’est pas une sauvegarde.'}
+    if(j?.appli!==cle||!j.donnees)return'Cette sauvegarde vient d’une autre appli.';
+    let n=0;for(const c of cols)for(const[id,o]of Object.entries(j.donnees[c]||{}))if(/^[\w-]{1,80}$/.test(id)&&o&&typeof o==='object'){S.put(c,id,o);if(++n%12===0&&S.mode==='claude')await new Promise(r=>setTimeout(r,500))}
+    return n?'':'La sauvegarde est vide.'};
   const horsClaude=!(window.claude&&window.claude.use);
   if(horsClaude){
     S.mode='local';S.pret=true;S.msg='';
@@ -54,6 +59,48 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const jour=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j||1)};
 const auj=()=>iso(new Date());
+// ── Fluidité : transitions, glisser du doigt, message avec annulation ──
+const calme=matchMedia('(prefers-reduced-motion:reduce)');
+function anime(f,dir=0){document.documentElement.style.setProperty('--dir',dir);if(!document.startViewTransition||calme.matches||document.hidden)return f();const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{})}
+function glisser(f){let x,y,t,ok=false;const m=$('main');
+  m.addEventListener('touchstart',e=>{const p=e.touches[0];x=p.clientX;y=p.clientY;t=Date.now();ok=e.touches.length===1&&x>26&&x<innerWidth-26&&!e.target.closest('.scroll,.filtres,[data-g],input,select,textarea')},{passive:true});
+  m.addEventListener('touchend',e=>{if(!ok)return;const p=e.changedTouches[0],dx=p.clientX-x;if(Math.abs(dx)>70&&Math.abs(p.clientY-y)<50&&Date.now()-t<600)f(dx<0?1:-1)},{passive:true})}
+let minT;function toast(texte,annule){let z=$('#toast');if(!z){z=document.createElement('div');z.id='toast';z.setAttribute('role','status');document.body.append(z)}
+  z.textContent='';const a=document.createElement('span');a.textContent=texte;z.append(a);if(annule){const b=document.createElement('button');b.textContent='Annuler';b.onclick=e=>{e.stopPropagation();z.classList.remove('on');annule()};z.append(b)}
+  z.classList.add('on');clearTimeout(minT);minT=setTimeout(()=>z.classList.remove('on'),annule?6000:2800)}
+async function enregistrerFichier(nom,blob,b){
+  if(window.claude?.use){const d=await window.claude.use('downloads');if(d){try{await d.save({filename:nom,data:blob})}catch{if(b)b.textContent='Téléchargement annulé, réessayer'}}else if(b)b.textContent='Impossible ici : ouvre la page dans un navigateur';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+// ── Sauvegarde et installation (mêmes blocs dans les trois applis) ──
+const blocSauve=()=>`<h3>Sauvegarde</h3><p class="s">Garde une copie de tes données, ou passe-les d’un téléphone à l’autre.</p><div class="rang ligneb"><button type="button" class="btn g" data-sauve>Télécharger une copie</button><label class="btn g fich">Remettre une copie<input type="file" id="f-restaure" accept=".json,application/json"></label></div><p class="s" id="sauveMsg" role="status"></p>`;
+let invite=null;const installee=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+function blocInstall(){if(S.mode!=='local'||installee())return'';try{if(localStorage.getItem('sans-install'))return''}catch{}
+  return `<div class="note inst"><p><b>Installe l’appli sur ton téléphone</b></p><p>${invite?'Elle s’ouvrira comme une vraie appli, même sans réseau.':/iphone|ipad/i.test(navigator.userAgent)?'Dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».':'Dans le menu de ton navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».'}</p><p>Tes données restent sur cet appareil.</p><div class="rang ligneb">${invite?'<button class="btn" data-installe>Installer</button>':''}<button class="btn g" data-sansinst>J’ai compris</button></div></div>`}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;peindre()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('sauve'in d)enregistrerFichier(document.title.toLowerCase().replace(/[^a-z]+/g,'-')+'-'+auj()+'.json',new Blob([S.exporter()],{type:'application/json'}),b);
+  if('installe'in d&&invite){invite.prompt();invite=null}
+  if('sansinst'in d){try{localStorage.setItem('sans-install','1')}catch{}peindre(true)}});
+document.addEventListener('change',async e=>{if(e.target.id!=='f-restaure'||!e.target.files[0])return;const m=$('#sauveMsg'),r=await S.importer(await e.target.files[0].text());if(m)m.textContent=r||'C’est fait : tes données sont revenues.'});
+// ── Relevé de banque (CSV) ──
+function lireReleve(t){
+  const L=t.replace(/\r/g,'').split('\n').filter(x=>x.trim());if(!L.length)return{err:'Choisis un fichier ou colle des lignes.'};
+  const sep=[';','\t',','].map(s=>[s,L.slice(0,30).reduce((n,l)=>n+l.split(s).length-1,0)]).sort((a,b)=>b[1]-a[1])[0][0];
+  const coupe=l=>{const o=[];let c='',q=false;for(const x of l){if(x==='"')q=!q;else if(x===sep&&!q){o.push(c);c=''}else c+=x}o.push(c);return o.map(x=>x.trim())};
+  const R=L.map(coupe),reD=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})|^(\d{4})-(\d{2})-(\d{2})/,reM=/^[+-]?\s?[\d\s\u202f\u00a0]+([.,]\d{1,2})?\s?€?$/;
+  const lD=s=>{const m=reD.exec(s);if(!m)return null;let[a,mo,j]=m[4]?[m[4],m[5],m[6]]:[m[3].length===2?'20'+m[3]:m[3],m[2],m[1]];const d=new Date(+a,+mo-1,+j);return d.getMonth()===+mo-1?iso(d):null};
+  const h=R.findIndex(r=>r.some(c=>/date/i.test(c))&&r.some(c=>/montant|d[ée]bit|amount/i.test(c))),H=h>=0?R[h]:[],trouve=re=>H.findIndex(c=>re.test(c));
+  const B=R.slice(h+1).filter(r=>r.some(lD));if(!B.length)return{err:'Je n’ai pas trouvé de date dans ces lignes. Vérifie que c’est bien un export CSV.'};
+  const nC=Math.max(...B.map(r=>r.length)),score=f=>{let b=-1,s=0;for(let i=0;i<nC;i++){const x=B.reduce((n,r)=>n+f(r[i]||'',i),0);if(x>s){s=x;b=i}}return b};
+  let cD=trouve(/date/i);if(cD<0)cD=score(c=>lD(c)?1:0);
+  const cDe=trouve(/d[ée]bit/i),cCr=trouve(/cr[ée]dit/i);let cM=trouve(/montant|amount/i);
+  if(cM<0&&cDe<0)cM=score((c,i)=>i!==cD&&reM.test(c)?(/[.,]\d{2}/.test(c)?2:1):0);
+  let cL=trouve(/libell|descri|label|op[ée]ration$|nom/i);if(cL<0||cL===cD)cL=score((c,i)=>i!==cD&&i!==cM&&!reM.test(c)&&!lD(c)?c.length:0);
+  const vu={},out=[];
+  B.forEach(r=>{const d=lD(r[cD]||'');let m=cM>=0&&r[cM]?nb(r[cM]):0;if(!m&&cDe>=0)m=r[cDe]&&nb(r[cDe])?-Math.abs(nb(r[cDe])):Math.abs(nb(r[cCr]));if(!d||!m)return;const n=(r[cL]||'Opération').replace(/\s+/g,' ');const k=d+m+n;vu[k]=(vu[k]||0)+1;let x=5381;for(const ch of k+vu[k])x=(x*33^ch.codePointAt(0))>>>0;out.push({id:'i'+x.toString(36),date:d,montant:r2(m),note:n})});
+  return out.length?{lignes:out.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,1200)}:{err:'Je n’ai pas trouvé de montant dans ces lignes.'};
+}
+async function lireFichier(f){const b=await f.arrayBuffer(),x=new TextDecoder('utf-8').decode(b);return x.includes('\uFFFD')?new TextDecoder('windows-1252').decode(b):x}
 // ── Graphiques ────────────────────────────────────────────
 // Une page déclare <div data-g="id"></div> et range la config dans G[id] ; dessiner() trace tout.
 // type 'colonnes' : series [{nom,coul,v[]}] ; type 'courbe' : une série cumulée + ligne repère {nom,val}.

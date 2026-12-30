@@ -6,3 +6,17 @@
 [data-g] summary{cursor:pointer;font-size:14px;color:var(--mut);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;width:max-content}
 .tg{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}.tg td,.tg th{padding:7px 6px;border-bottom:1px solid var(--ligne);text-align:right}.tg td:first-child{text-align:left}
 .lg i.tir{width:22px;height:0;border-radius:0;border-top:2px dashed var(--mut);vertical-align:4px}
+
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 16px;min-height:48px;display:flex;gap:16px;align-items:center;font-weight:600;font-size:15px;z-index:9;opacity:0;visibility:hidden;width:max-content;max-width:calc(100vw - 32px)}#toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#toast button{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.fich{position:relative;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}.fich input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}.fich:focus-within{outline:3px solid var(--g1);outline-offset:2px}
+button{touch-action:manipulation}
+@media(max-width:620px){dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:92dvh;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}}
+@media(prefers-reduced-motion:no-preference){
+#toast{transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility .2s}
+button:active{transform:scale(.97)}button{transition:transform .12s}
+nav{view-transition-name:barre}::view-transition-group(barre){z-index:9}
+::view-transition-old(root){animation:sort .1s ease-in both}::view-transition-new(root){animation:entre .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sort{to{opacity:0}}@keyframes entre{from{opacity:0;transform:translateX(calc(var(--dir,0)*26px))}}
+dialog[open]{animation:monte .24s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:voile .2s}
+@keyframes monte{from{transform:translateY(40px);opacity:0}}@keyframes voile{from{opacity:0}}}
+p .lien,small .lien,li .s .lien{min-height:0;position:relative;display:inline;line-height:inherit}p .lien::after,small .lien::after{content:'';position:absolute;inset:-11px -6px}
