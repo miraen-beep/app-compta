@@ -62,12 +62,14 @@ const joli=m=>{if(m<=0)return 100;const p=10**Math.floor(Math.log10(m));return [
 function dessiner(){
   $$('[data-g]').forEach(el=>{
     const g=G[el.dataset.g];if(!g)return;const W=Math.max(260,el.clientWidth),H=g.h||190,gx=8,gd=8,ht=22,bas=24,n=g.labels.length;
-    const max=joli(Math.max(...g.series.flatMap(s=>s.v.map(v=>v??0)),g.repere?g.repere.val:0)),y=v=>ht+(H-ht-bas)*(1-Math.max(0,v)/max),pas=(W-gx-gd)/n,cx=i=>gx+pas*(i+.5);
-    let s=[0,.5,1].map(f=>`<line x1="${gx}" x2="${W-gd}" y1="${y(max*f)}" y2="${y(max*f)}" class="gr"/><text x="${gx}" y="${y(max*f)-4}" class="ax">${f?esc(gF(g,max*f)):''}</text>`).join('');
+    const max=joli(Math.max(...g.series.flatMap(s=>s.v.map(v=>v??0)),g.repere?g.repere.val*1.12:0)),y=v=>ht+(H-ht-bas)*(1-Math.max(0,v)/max),pas=(W-gx-gd)/n,cx=i=>gx+pas*(i+.5);
+    const colle=f=>g.type==='colonnes'&&g.repere&&Math.abs(y(max*f)-y(g.repere.val))<16;
+    let s=[0,.5,1].filter(f=>!colle(f)).map(f=>`<line x1="${gx}" x2="${W-gd}" y1="${y(max*f)}" y2="${y(max*f)}" class="gr"/><text x="${gx}" y="${y(max*f)-4}" class="ax">${f?esc(gF(g,max*f)):''}</text>`).join('');
     if(g.type==='colonnes'){
       const k=g.series.length,l=Math.min(24,(pas*.62-2*(k-1))/k),tot=l*k+2*(k-1);
       g.series.forEach((se,j)=>se.v.forEach((v,i)=>{if(!v||v<0)return;const x=cx(i)-tot/2+j*(l+2),t=y(v),b=y(0),r=Math.min(4,l/2,b-t);s+=`<path d="M${x},${b}V${t+r}Q${x},${t} ${x+r},${t}H${x+l-r}Q${x+l},${t} ${x+l},${t+r}V${b}Z" style="fill:var(${se.coul})" data-i="${i}"/>`}));
-      if(k===1){const i=g.series[0].v.length-1,v=g.series[0].v[i];if(v>0)s+=`<text x="${cx(i)}" y="${y(v)-6}" text-anchor="middle" class="et">${esc(gF(g,Math.round(v)))}</text>`}
+      if(g.repere)s+=`<line x1="${gx}" x2="${W-gd}" y1="${y(g.repere.val)}" y2="${y(g.repere.val)}" class="rep-l"/>`;
+      else if(k===1){const i=g.series[0].v.length-1,v=g.series[0].v[i];if(v>0)s+=`<text x="${cx(i)}" y="${y(v)-6}" text-anchor="middle" class="et">${esc(gF(g,Math.round(v)))}</text>`}
     }else{
       const se=g.series[0],P=se.v.map((v,i)=>v==null?null:[cx(i),y(v)]).filter(Boolean);
       if(P.length){const d=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');s+=`<path d="${d}L${P.at(-1)[0]},${y(0)}L${P[0][0]},${y(0)}Z" style="fill:var(${se.coul});opacity:.1"/>`;
@@ -77,7 +79,7 @@ function dessiner(){
     const saut=Math.ceil(n/Math.floor(W/(g.type==='courbe'?34:44)));
     g.labels.forEach((t,i)=>{if((g.type==='courbe'?i%saut===0:(n-1-i)%saut===0))s+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle" class="ax">${esc(t)}</text>`});
     s+=`<line class="cur" x1="0" x2="0" y1="${ht}" y2="${H-bas}" visibility="hidden"/>`;
-    el.innerHTML=(g.series.length>1?`<div class="lg">${g.series.map(se=>`<span><i style="background:var(${se.coul})"></i>${esc(se.nom)}</span>`).join('')}</div>`:'')+
+    el.innerHTML=(g.type==='colonnes'&&g.repere?`<div class="lg"><span><i class="tir"></i>${esc(g.repere.nom)} ${esc(gF(g,g.repere.val))} par jour</span></div>`:g.series.length>1?`<div class="lg">${g.series.map(se=>`<span><i style="background:var(${se.coul})"></i>${esc(se.nom)}</span>`).join('')}</div>`:'')+
       `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${esc(g.titre)}. Les chiffres sont dans le tableau juste dessous.">${s}</svg><div class="bulle" hidden></div>`+
       `<details><summary>Voir les chiffres</summary><div class="scroll"><table class="tg"><tr><th></th>${g.series.map(se=>`<th>${esc(se.nom)}</th>`).join('')}</tr>${g.longs.map((t,i)=>g.series.some(se=>se.v[i]!=null)?`<tr><td>${esc(t)}</td>${g.series.map(se=>`<td>${se.v[i]==null?'':esc(gF(g,se.v[i]))}</td>`).join('')}</tr>`:'').join('')}${g.repere?`<tr><td>${esc(g.repere.nom)}</td><td>${esc(gF(g,g.repere.val))}</td></tr>`:''}</table></div></details>`;
     const svg=el.querySelector('svg'),bu=el.querySelector('.bulle'),cur=el.querySelector('.cur');let k=-1;

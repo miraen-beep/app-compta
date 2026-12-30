@@ -5,3 +5,4 @@
 .bulle{position:absolute;top:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.45;pointer-events:none;white-space:nowrap;z-index:2}.bulle i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:4px}
 [data-g] summary{cursor:pointer;font-size:14px;color:var(--mut);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px;width:max-content}
 .tg{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}.tg td,.tg th{padding:7px 6px;border-bottom:1px solid var(--ligne);text-align:right}.tg td:first-child{text-align:left}
+.lg i.tir{width:22px;height:0;border-radius:0;border-top:2px dashed var(--mut);vertical-align:4px}
