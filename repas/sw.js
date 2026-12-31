@@ -1,5 +1,5 @@
 // Mode hors ligne : l'appli est gardée sur le téléphone, et mise à jour dès qu'il y a du réseau.
-const APPLI='repas-',CACHE=APPLI+'ac8fd8757d',FICHIERS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png'],HORS=[];
+const APPLI='repas-',CACHE=APPLI+'64ac73486f',FICHIERS=['./','manifest.webmanifest','icone-192.png','icone-512.png','icone-180.png'],HORS=[];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(FICHIERS);await Promise.all(HORS.map(u=>c.add(u).catch(()=>{})))}).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith(APPLI)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
