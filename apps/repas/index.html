@@ -533,12 +533,14 @@ function composer(w){delete memo['s'+w];
  const T=t=>Object.entries(recs()).filter(([k,r])=>r.t===t&&!r.suite&&(t!=='plat'||r.congel)&&!aTester(k)&&ok(k)).map(([k])=>k),P=T('plat'),M=T('matin'),E=T('encas'),De=T('dessert'),r=R(),av=sem(plus(w,-7)),dej=new Set(av?[...av.plats,...av.matins,...av.encas,...Object.values(av.extra||{})]:[]),nb=sem(w)?.nb||1,B=budgetW(w)*nb,OP=objProt(),CA=plafond(w)*nb;
  if(!P.length||!M.length||!E.length)return false;
  const te=Object.keys(S.D.recettes).filter(k=>aTester(k)&&ok(k)).sort((a,b)=>dej.has(a)-dej.has(b)),essai={};for(const k of te){const t=rec(k).t,c=t==='matin'?'5a':t==='encas'?'4e':t==='dessert'?'5e':'5s';if(!essai[c]&&Object.keys(essai).length<2){essai[c]=k;if(c==='5e')essai['6e']=k}}
+ // Le samedi soir, tu as le temps : un de tes plats minute préférés, cuisiné sur le moment.
+ const aime=Object.keys(recs()).filter(k=>rec(k).t==='express'&&!rec(k).suite&&gout(k)>0&&ok(k)&&!dej.has(k));
  let best=null;for(let z=0;z<420;z++){const x={v:2,nb,plats:hasard(P,3),matins:hasard(M,2),encas:hasard(E,2),off:{},remplace:{},pris:{},deja:{},plus:{},fait:{}},e={'6s':'vide','6e':'bol'},pcs=[...x.plats].some(k=>rec(k).i.pc);
   if(pcs&&ok('mousse')&&!dej.has('mousse')&&Math.random()<.7)e['1e']='mousse';else if(ok('meringue')&&ok('carbo')&&!dej.has('meringue'))Object.assign(e,{'5e':'meringue','6m':'carbo'});else if(De.length&&Math.random()<.6)e['5e']=hasard(De,1)[0];
   if(ok('painperdu')&&[...x.plats,...x.matins,...x.encas].some(k=>rec(k).i.pain))e['6a']='painperdu';
-  if(essai['5e']&&e['5e']==='meringue')delete e['6m'];Object.assign(e,essai);x.extra=e;
+  if(essai['5e']&&e['5e']==='meringue')delete e['6m'];if(aime.length&&!essai['5s'])e['5s']=hasard(aime,1)[0];Object.assign(e,essai);x.extra=e;
   const c=calc(w,x),cs=cases(w,x).filter(y=>y.r&&!y.off),J=f=>cs.reduce((t,y)=>t+(y.r.includes('@')?nutB({i:c[y.r.split('@')[0]]},f):nutB(rec(y.r),f)),0)/7;let s=Math.random();
-  [...x.plats,...x.matins,...x.encas].forEach(k=>s+=gout(k)*3-(dej.has(k)?2:0));
+  [...x.plats,...x.matins,...x.encas,...['5e','5s'].map(c=>e[c]).filter(k=>k&&k!=='bol')].forEach(k=>s+=gout(k)*3-(dej.has(k)?2:0));
   s+=Math.min(1.1,J('b12')/OBJ.b12)*12+Math.min(1.1,J('b9')/OBJ.b9)*7+Math.min(1.1,J('prot')/Math.max(55,OP+6))*9;
   s-=(c.total>CA?4:0)+Math.max(0,c.total-CA)*6/nb+Math.max(0,(c.B.proteine||0)/nb-90)/8+Math.max(0,c.mange-B)*1.4/nb+c.vp*2.5/nb;s-=x.plats.reduce((t,k)=>t+rec(k).actif,0)/20;s-=Object.keys(c.N).filter(k=>c.N[k]&&ing(k).mag!==r.mag).length*.7;
   if(!best||s>best.s)best={s,x}}
