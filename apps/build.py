@@ -8,7 +8,7 @@ ici = pathlib.Path(__file__).parent
 store = (ici / "store.js").read_text()
 graphes = (ici / "graphes.css").read_text()
 APPLIS = {
-    "budget": ("Mon budget", "Budget", "#2340d9", "Répartir son argent du mois et suivre ses dépenses.", []),
+    "budget": ("Mon budget", "Budget", "#2f7d4f", "Répartir son argent du mois et suivre ses dépenses.", []),
     "entreprise": ("Compta à deux", "Compta", "#ffe600", "Comptabilité, factures et déclarations d'auto-entreprise.",
                    ["jspdf.umd.min.js"]),
     "repas": ("Mes repas de la semaine", "Repas", "#54194a", "Repas végétariens, courses et cuisine de la semaine.", []),
