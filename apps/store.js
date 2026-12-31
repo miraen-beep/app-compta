@@ -12,9 +12,14 @@ function ouvrirStore(cle, cols, peindre){
     return n?'':'La sauvegarde est vide.'};
   const horsClaude=!(window.claude&&window.claude.use);
   if(horsClaude){
-    S.mode='local';S.pret=true;S.msg='';
-    try{const s=JSON.parse(localStorage.getItem(cle)||'{}');cols.forEach(c=>Object.assign(D[c],s[c]||{}))}catch{}
-    const garder=()=>{try{localStorage.setItem(cle,JSON.stringify(D))}catch{S.erreur='Ce navigateur refuse d’enregistrer.'}};
+    S.mode='local';S.msg='';
+    // Deux copies sur l'appareil : la mémoire du navigateur, et une base qui la remplace si elle est vidée ou abîmée.
+    const base=(mode,f)=>new Promise((ok,ko)=>{const o=indexedDB.open(cle,1);o.onupgradeneeded=()=>o.result.createObjectStore('copie');o.onerror=()=>ko(o.error);o.onsuccess=()=>{const d=o.result,t=d.transaction('copie',mode),q=f(t.objectStore('copie'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();ko(t.error)}}});
+    const charge=t=>{const s=JSON.parse(t);cols.forEach(c=>Object.assign(D[c],s[c]||{}))};
+    const garder=()=>{const t=JSON.stringify(D);let ok=true;try{localStorage.setItem(cle,t)}catch{ok=false}
+      base('readwrite',b=>b.put(t,'tout')).then(()=>{if(!ok)try{localStorage.removeItem(cle)}catch{}},()=>{if(!ok){S.erreur='Ce navigateur refuse d’enregistrer.';change()}})};
+    try{const t=localStorage.getItem(cle);if(t){charge(t);S.pret=true}}catch{}
+    if(!S.pret)base('readonly',b=>b.get('tout')).then(t=>{if(t){charge(t);try{localStorage.setItem(cle,t)}catch{}}}).catch(()=>{}).then(()=>{S.pret=true;change()});
     S.put=(c,id,o)=>{D[c][id]=structuredClone(o);garder();change()};
     S.del=(c,id)=>{delete D[c][id];garder();change()};
     queueMicrotask(change);return S;
@@ -75,7 +80,7 @@ async function enregistrerFichier(nom,blob,b){
 const blocSauve=()=>`<h3>Sauvegarde</h3><p class="s">Garde une copie de tes données, ou passe-les d’un téléphone à l’autre.</p><div class="rang ligneb"><button type="button" class="btn g" data-sauve>Télécharger une copie</button><label class="btn g fich">Remettre une copie<input type="file" id="f-restaure" accept=".json,application/json"></label></div><p class="s" id="sauveMsg" role="status"></p>`;
 let invite=null;const installee=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 function blocInstall(){if(S.mode!=='local'||installee())return'';try{if(localStorage.getItem('sans-install'))return''}catch{}
-  return `<div class="note inst"><p><b>Installe l’appli sur ton téléphone</b></p><p>${invite?'Elle s’ouvrira comme une vraie appli, même sans réseau.':/iphone|ipad/i.test(navigator.userAgent)?'Dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».':'Dans le menu de ton navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».'}</p><p>Tes données restent sur cet appareil.</p><div class="rang ligneb">${invite?'<button class="btn" data-installe>Installer</button>':''}<button class="btn g" data-sansinst>J’ai compris</button></div></div>`}
+  return `<div class="note inst"><p><b>Installe l’appli sur ton téléphone</b></p><p>${invite?'Elle s’ouvrira comme une vraie appli, même sans réseau.':/iphone|ipad/i.test(navigator.userAgent)?'Dans Safari, touche le bouton Partager, puis « Sur l’écran d’accueil ».':'Dans le menu de ton navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».'}</p><p>Ouvre-la ensuite depuis son icône, et note tout dedans : tes données restent sur cet appareil.</p><div class="rang ligneb">${invite?'<button class="btn" data-installe>Installer</button>':''}<button class="btn g" data-sansinst>J’ai compris</button></div></div>`}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;peindre()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('sauve'in d)enregistrerFichier(document.title.toLowerCase().replace(/[^a-z]+/g,'-')+'-'+auj()+'.json',new Blob([S.exporter()],{type:'application/json'}),b);
