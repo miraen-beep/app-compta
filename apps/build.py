@@ -9,14 +9,14 @@ store = (ici / "store.js").read_text()
 graphes = (ici / "graphes.css").read_text()
 APPLIS = {
     "budget": ("Mon budget", "Budget", "#2f7d4f", "Répartir son argent du mois et suivre ses dépenses.", []),
-    "entreprise": ("Compta à deux", "Compta", "#ffe600", "Comptabilité, factures et déclarations d'auto-entreprise.",
+    "entreprise": ("The Lab", "The Lab", "#fcea42", "Raconter ses soirées, suivre ses comptes, ses contrats et ses démarches.",
                    ["jspdf.umd.min.js"]),
     "repas": ("Mes repas de la semaine", "Repas", "#6fe3dd", "Repas végétariens, courses et cuisine de la semaine.", []),
 }
 SW = (ici / "sw.modele.js").read_text()
 for app, (nom, court, couleur, desc, hors) in APPLIS.items():
     d = ici / app
-    donnees = "".join((d / f).read_text() for f in ("donnees.js", "dessins.js") if (d / f).exists())
+    donnees = "".join((d / f).read_text() for f in ("donnees.js", "dessins.js", "labo.js") if (d / f).exists())
     page = (d / "index.src.html").read_text().replace("/*STORE*/", store).replace("/*GRAPHES*/", graphes).replace("/*DONNEES*/", donnees)
     (d / "claude.html").write_text(page)
     tete = f"""<link rel="manifest" href="manifest.webmanifest">
